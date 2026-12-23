@@ -473,9 +473,13 @@ public sealed class StationGodMod : ModBehaviour
 
     internal static string ConfigPath => Path.Combine(Paths.ConfigPath, $"{ModId}.cfg");
 
+    // BepInEx writes a source's lines to LogOutput.log and, on a player's game, to Player.log, under the source's name;
+    // a line given to Unity's log never reaches LogOutput.log.
+    private static readonly BepInEx.Logging.ManualLogSource Lines = BepInEx.Logging.Logger.CreateLogSource(DisplayName);
+
     internal static void Log(string message)
     {
-        Debug.unityLogger.Log(LogType.Log, $"[StationGodMCP] {message}");
+        Lines.LogInfo(message);
     }
 
     private static readonly Pure.Profiling.SlowFrameGate LongStepGate = new Pure.Profiling.SlowFrameGate(1.0);
@@ -485,20 +489,22 @@ public sealed class StationGodMod : ModBehaviour
     {
         if (LongStepGate.Allow(UnityEngine.Time.realtimeSinceStartup, out int passed))
         {
-            LogWarning($"A work step took {ms:F2} ms ({body}), over {Pure.Scheduling.WorkSteps.LongStepMs} ms" +
-                       (passed > 0 ? $"; {passed} more since the last" : string.Empty) + ".");
+            LogWarning(LogText.WorkStep(body, ms, Pure.Scheduling.WorkSteps.LongStepMs, passed));
         }
     }
 
     internal static void LogWarning(string message)
     {
-        Debug.unityLogger.Log(LogType.Warning, $"[StationGodMCP] {message}");
+        Lines.LogWarning(message);
     }
 
     internal static void LogError(string message, Exception? exception = null)
     {
         string details = exception == null ? message : $"{message}: {exception}";
-        Debug.unityLogger.Log(LogType.Error, $"[StationGodMCP] {details}");
+        Lines.LogError(details);
+
+        // The game's own console (F3) shows Unity's errors only, so an error is written there as well.
+        Debug.LogError($"{DisplayName}: {details}");
     }
 }
 
@@ -732,7 +738,7 @@ internal static class PerformanceSettings
         if (configured == null)
         {
             StationGodMod.LogWarning(
-                $"Ignoring invalid [Performance] RequestBudgetMs {budget.Value}; using {FrameBudget.DefaultMs} ms.");
+                LogText.Ignored("Performance", "RequestBudgetMs", budget.Value, FrameBudget.DefaultMs, " ms"));
         }
 
         RequestBudgetMs = configured ?? FrameBudget.DefaultMs;
@@ -772,8 +778,7 @@ internal static class PerformanceSettings
             return entry.Value;
         }
 
-        StationGodMod.LogWarning(
-            $"Ignoring invalid [{entry.Definition.Section}] {entry.Definition.Key} {entry.Value}; using {fallback}.");
+        StationGodMod.LogWarning(LogText.Ignored(entry.Definition.Section, entry.Definition.Key, entry.Value, fallback));
         return fallback;
     }
 }

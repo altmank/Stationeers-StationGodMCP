@@ -6,7 +6,7 @@ if (-not $global:SgPicStarted -and $r.PhaseAt.Keys -contains 'stationgod') {
     $picCtx = Get-Content -Raw $env:SG_PIC_CONTEXT | ConvertFrom-Json
     Rig-Log 'StationGod up: starting shots.py in the guest'
     $picFlags = if ($picCtx.frames) { '--frames' } else { '' }
-    # The key guard check reads the game's log: StationGod logs through Unity, so its lines are in Player.log.
+    # The key guard check reads the game's log: BepInEx writes StationGod's lines to Player.log too.
     if ($picCtx.keyguard) { $picFlags += " --keyguard --game-log `"$gRes\logs\Player.log`"" }
     if ($picCtx.itemChecks) { $picFlags += ' --item-checks' }
     if ($picCtx.slotChecks) { $picFlags += ' --slot-checks' }

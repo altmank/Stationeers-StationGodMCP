@@ -173,7 +173,7 @@ internal sealed class PendingPlanetRemoval
     internal void Fail(string message)
     {
         _ticksLeft = 0;
-        UnityEngine.Debug.LogWarning("[StationGodMCP] planet gas removal failed: " + message);
+        StationGodMod.LogWarning("planet gas removal failed: " + message);
     }
 }
 

@@ -78,7 +78,7 @@ internal static class RunBuilder
             catch (Exception exception)
             {
                 // OnServer.Destroy or a network's Remove failing: stop here, nothing is built.
-                StationGodMod.LogWarning($"run removal of {removal.Piece.ReferenceId} failed: {exception}");
+                StationGodMod.LogWarning($"run removal of {removal.Piece.PrefabName}#{removal.Piece.ReferenceId} failed: {exception}");
                 outcome.Log.StoppedAt = new ErrorView("remove_failed",
                     $"Removing {removal.Piece.PrefabName} {removal.Piece.ReferenceId} failed: {exception.Message}");
                 return;
@@ -245,7 +245,7 @@ internal static class RunBuilder
         catch (Exception exception)
         {
             // A network's Merge, Remove or OnServer.Destroy failing: the build stops with the long still standing.
-            StationGodMod.LogWarning($"run split of {old.ReferenceId} failed: {exception}");
+            StationGodMod.LogWarning($"run split of {old.PrefabName}#{old.ReferenceId} failed: {exception}");
             outcome.Log.StoppedAt = new ErrorView("build_failed",
                 $"Replacing {old.PrefabName} {old.ReferenceId} by its singles failed: {exception.Message}");
         }
