@@ -68,11 +68,17 @@ internal abstract record StandResult
 /// </summary>
 internal static class StandSearch
 {
-    /// <summary>The eye's height above the feet. A standing player's camera sits near the head; the in-game run measures it.</summary>
-    internal const double EyeHeightM = 1.6;
+    /// <summary>
+    /// The first-person camera's height above the feet: 0.987 m read from the game's player at scale 1 (the modelling
+    /// kit's game run of 2026-10-21); the whole player is 1.21 m tall.
+    /// </summary>
+    internal const double EyeHeightM = 1.0;
 
     /// <summary>With on, how far below the target's top a floor may lie and still hold the player.</summary>
     internal const double FloorDropM = 0.3;
+
+    /// <summary>How far below the target's base a floor is looked for, so one too far down is refused as out_of_reach.</summary>
+    internal const double FloorSearchM = 10.0;
 
     /// <summary>A body whose top is no higher than this above the feet is the floor, not something to stand clear of.</summary>
     internal const double FloorThickM = 0.15;
@@ -142,8 +148,7 @@ internal static class StandSearch
         eyeToTarget = 0;
         if (options.Floor == FloorRule.Required)
         {
-            // Past eye height and reach below the target's base it is out of reach from any floor.
-            floor = floorBelow(feet, options.On ? FloorDropM : EyeHeightM + options.ReachM);
+            floor = floorBelow(feet, options.On ? FloorDropM : FloorSearchM);
             if (floor == null)
             {
                 return "no_floor";

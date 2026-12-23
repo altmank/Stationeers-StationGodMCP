@@ -99,7 +99,7 @@ public sealed class StandTests
     public void OutOfReachAndABlockedLineAreRejected()
     {
         List<StandObstacle> obstacles = new() { new("1", Battery) };
-        StandOptions tiny = StandOptions.Default with { ReachM = 0.5 };
+        StandOptions tiny = StandOptions.Default with { ReachM = 0.2 };
 
         StandResult.NoStand far = Assert.IsType<StandResult.NoStand>(Find(Battery, tiny, obstacles));
         Assert.Contains(far.Rejected, r => r.Reason == "out_of_reach");
@@ -143,6 +143,21 @@ public sealed class StandTests
         Assert.Equal(0, stand.Feet.Y, 6);
         Assert.True(StandSearch.BodyWithClearance(stand.Feet, StandOptions.Default.ClearM).Penetration(crate) <= 0.005);
         Assert.Contains(stand.Rejected, r => r.Reason == "overlaps crate");
+    }
+
+    // The eye is about 1 m above the feet: at 1.6 m a low device seemed out of reach and one too high within it.
+    [Fact]
+    public void ReachIsMeasuredFromTheRealEyeHeight()
+    {
+        Box3 low = new(new Vec3(-0.2, 0.1, -0.05), new Vec3(0.2, 0.2, 0.05));
+        Box3 high = new(new Vec3(-0.2, 3.0, -0.05), new Vec3(0.2, 3.2, 0.05));
+
+        StandResult.Stand stand = Assert.IsType<StandResult.Stand>(
+            Find(low, StandOptions.Default with { ReachM = 1.2 }, new List<StandObstacle> { new("1", low) }));
+        Assert.Equal(0, stand.Feet.Y, 6);
+        StandResult.NoStand none = Assert.IsType<StandResult.NoStand>(
+            Find(high, StandOptions.Default with { ReachM = 1.8 }, new List<StandObstacle> { new("1", high) }));
+        Assert.Contains(none.Rejected, r => r.Reason == "out_of_reach");
     }
 
     // ---- option check ----
