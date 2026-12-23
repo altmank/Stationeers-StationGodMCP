@@ -4,7 +4,7 @@
 
 Rooms and their air, gas in tanks and pipes, the planet's atmosphere and weather, plants and their genes, and the
 player's own needs and where they stand. Everything here is read from the game's own state and formulas; only
-`move gas`, `write genes`, `move player` and `write health` change anything. No gateway is needed.
+`move gas`, `write genes`, `write needs`, `move player` and `write health` change anything, and each is a cheat. No gateway is needed.
 
 Units: pressure in kPa, temperature in kelvin, gas in moles, liquids also in litres, time in game seconds.
 
@@ -21,12 +21,13 @@ Units: pressure in kPa, temperature in kelvin, gas in moles, liquids also in lit
 | `find ore` | Where a deep miner mines what: the region and ore profile at a point, and the nearest spots whose profile gives the ores you name, with distance, bearing, the ground there and beacons for `show highlight` (1.7.0+). | `near`, `ores`, `radius`, `limit`, `separation`, `step` |
 | `inspect weather` | The storm schedule, when the next event can come, every event this world can roll, and the season. | none |
 | `find plant` | Every plant in a tray, planter or station in short (stage, health, problems in plain words, time to harvest); one plant, or `verbose`, in full: needs, conditions and forecasts to the next stage, harvest and seeds. | `id`, `include: ["unplanted"]`, `verbose` |
-| `inspect genes`, `write genes` | Read or edit the genes of plants, seeds and produce, as the Gene Splicer does. | `id`, `genes`, `unit`, `allow: ["out_of_range"]`, `include: ["notes"]` (each gene's meaning) |
+| `inspect genes`, `write genes` | Read or edit the genes of plants, seeds and produce, as the Gene Splicer does. `write genes` is a cheat: it reports first, and `confirm: true` edits. | `id`, `genes`, `unit`, `allow: ["out_of_range"]`, `confirm`, `include: ["notes"]` (each gene's meaning) |
 | `inspect reagents` | What a furnace, centrifuge, mixer or microwave holds, reagent by reagent (logic only gives the total). | `id` |
-| `inspect player` | Your hunger and thirst: stores, capacities, drain rates and time until empty, awake and asleep. | none |
-| `move player` | A cheat: move a player anywhere at once, to a point, beside a thing or beside another player (see *Moving a player*). | `at`, or `to`, or `to_player`; `player`, `safe_ground`, `confirm` |
+| `inspect player` | Your hunger and thirst: stores, capacities, drain rates and time until empty, awake and asleep; what you wear and hold (`gear`, `worn`), and how full the stomach's waste is (`waste_ratio`, after 2.22.0). | none |
+| `write needs` | A cheat: set a player's nutrition, hydration and waste (after 2.22.0; see *Setting hunger, thirst and waste*). | `player`, `nutrition`, `hydration`, `waste`, `confirm` |
+| `move player` | A cheat: move a player anywhere at once, to a point, beside a thing or beside another player (see *Moving a player*). | `at`, or `to`, or `to_player`; `player`, `safe_ground`, `stand` (after 2.22.0), `confirm` |
 | `write health` | A cheat: heal a player of every kind of damage, body and organs, brain included (see *Healing a player*). | `player`, `confirm` |
-| `check ignition` | Whether anything you carry would catch fire in the air around you, by the game's fire rule. | `include: ["prefabs"]` |
+| `check ignition` | Whether anything you carry would catch fire in the air around you, by the game's fire rule; with `id`, how far a tank's, canister's or pipe network's contents are from lighting by themselves. | `id`, `include: ["prefabs"]` |
 | `inspect health` | The damage of any thing, or of every piece of one network, worst first. | `id`, `network` (with `kind`, `damaged_only`) |
 | `find damaged` | Every damaged or broken thing in the world, broken first, then worst first. | `structures_only`, `broken_only`, `min_damage` |
 
@@ -45,6 +46,20 @@ finished steel frame is 3); `blocks_air` says whether that state holds air.
 the last atmospherics tick (a canister spawned while paused) shows from the next tick on. A call that holds the game's
 main thread 250 ms or more logs, at most once a minute, where the time went: the wait for the game's atmosphere and
 pipe network lists (the game tick holds them during its passes), the scan, the rows and any garbage collection.
+
+## Setting hunger, thirst and waste
+
+`write needs` (after 2.22.0) is a cheat: it sets a player's stores as the console's `player setnutrition` does and reads
+them back. It reports first; `confirm: true` sets them.
+
+```json
+{ "what": "needs", "nutrition": 0.5, "hydration": 0.5, "waste": 0.5, "confirm": true }
+```
+
+- Give at least one of `nutrition` (a share of the body's store), `hydration` (a share of 5, at most 1.75) and `waste`
+  (the stomach's waste ratio); one left out stays as it is. `player` names someone else.
+- Every check runs before anything is set. Waste is refused while Sanitation is off (`sanitation_off`), and a body
+  with no stomach is refused whole (`no_organ`).
 
 ## Healing a player
 
@@ -79,6 +94,11 @@ moves the player; left out, the call reports where the player stands and where t
   orbital launch mounts are deployed) there is no terrain and no gravity, so it stands the player 0.5 m above the
   highest structure at that x and z (a mount's deck, a station's roof), or keeps the point when nothing is built
   there. `to` of a mount or anything else up there lands beside it as on the ground; the player floats there.
+- **`stand: {}`** (after 2.22.0), with `to` or `at`, stands the player where they can use the target: on the floor in
+  front of it, clear of everything, with a free line to it. `reach_m` (2.5, at most 3) is measured from the eye, about
+  1 m above the feet; `clear_m` (0.1) is the space kept around the body; `floor: "any"` also takes a point with no
+  floor; `on: true` stands on top of it. With no such place the call is refused (`no_clear_stand`, with why each point
+  failed) and nothing moves. It does not turn the player.
 - **The reply:** `before` and `after` (position, `room_id` and `room_type`, or `outside: true`), `distance_m`, the
   `destination` as asked, and `moved_by`.
 
@@ -190,8 +210,8 @@ use the plant's current growth efficiency. `include: ["unplanted"]` adds harvest
 
 `inspect genes` reads all 19 genes, each with what it does and the stat it sets now and at both ends of its range
 (`include: ["notes"]` adds each gene's meaning). `write genes` (`genes: {"GrowthSpeedMultiplier": 0.8}`) edits the
-gene set planting copies, as the Gene Splicer does; values
-stay within -1 to 1 unless `allow: ["out_of_range"]` is given. Edits are saved and inherited by harvests and seeds
+gene set planting copies, as the Gene Splicer does. It is a cheat: it reports first, `confirm: true` edits, and `undo`
+takes the edit back. Values stay within -1 to 1 unless `allow: ["out_of_range"]` is given. Edits are saved and inherited by harvests and seeds
 like natural genes. Host only.
 
 ## Survival

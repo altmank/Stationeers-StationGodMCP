@@ -30,7 +30,9 @@ This applies to every tool that changes the world: the `build`, `swap` and `remo
    atmospherics or logic tick ever sees a half-built network. Players see a brief pause. On a server with players
    connected, each step of the job waits until the game has sent the step before it to them (a twentieth to a tenth
    of a second a step), so every player's game ends with the same networks as the server's.
-4. **Poll** with `inspect {what: "job", id: "<job id>"}` until the status is final:
+4. **The answer comes when the job is done.** The confirmed call waits for it, up to `max_wait` seconds (30 by
+   default; 0 answers at once with the `job_id`). A job still running then answers `running: true`: poll it with
+   `inspect {what: "job", id: "<job id>"}` until the status is final:
 
    | Status | Meaning |
    | --- | --- |

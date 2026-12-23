@@ -16,10 +16,10 @@ these tools need a gateway.
 | `inspect contents` | The slots of one thing and what is in them, nested. `player` is your whole inventory. Each occupied slot is `{slot, reference_id, prefab_name, quantity}`, with what it holds itself under `slots` (a backpack's items). Empty slots are left out at every depth; `empty_slots_omitted` counts the thing's own. `include: ["detail"]` gives each slot's name and class and its occupant whole (`slots[].occupant`), `include: ["empty"]` the same with the empty slots too (to find a free slot). Shape it with paths through the slots: `fields: ["slots.slot", "slots.prefab_name"]`, or `slots.slots.prefab_name` for what a backpack holds. | `id`, `depth` (default 3), `include: ["detail"]` or `["empty"]`, `prefab`, `name` (slots holding a match at any depth) |
 | `find food` | Every food and drink in the world, with nutrition, hydration, food quality and time until it decays; packages counted by content. | none |
 | `move item` | Move an item, or part of a stack, into a slot. | `id`, `quantity`, `to`, `slot`, `merge`, `allow: ["in_use"]`, `force` (cheat); or `moves: [...]` |
-| `build item` | Make items out of nothing (chips, boards, kits, ingots) into a holder's slots or loose at a point. A cheat (`cheats_off` outside creative unless cheats are on at the console); works with no player. `placed` names the new items. | `prefab`, `quantity` (in full stacks, at most 64), `to` + `slot`, or `at`, `confirm` |
+| `build item` | Make items out of nothing (chips, boards, kits, ingots) into a holder's slots or loose at a point. A cheat (`cheats_off` outside creative unless cheats are on at the console); works with no player. `placed` names the new items. | `prefab`, `quantity` (in full stacks, at most 64), `to` + `slot`, or `at`; or `items: [{prefab, quantity, slot}]`; `confirm` |
 | `write fabricator` | Make a recipe's item on a fabricator at once, optionally loading ingots into its stock first (see *Making a recipe on a fabricator*). A cheat. | `id`, `prefab`, `load: [{prefab, quantity}]`, `make`, `confirm` |
 | `write label` | Rename things as the hand Labeller does. | `id`, `label`; or `labels: [...]` |
-| `write paint` | Paint things as a spray can does, no paint used; or list the colours. | `id` with `color`, or `items: [{id, color}]` |
+| `write paint` | Paint things, or a whole pipe, cable or chute network, as a spray can does, no paint used; or list the colours. | `id` or `network` (with `kind`, `include: ["devices"]`) with `color`, or `items: [{id, color}]` |
 
 ## Finding things
 
@@ -85,6 +85,11 @@ other perishables are never loose in the air.
   several slots answers each in `filled` (`to`, the stack's `reference_id`, how many were `added`, and its
   `quantity_now` read back after the move). With no empty slot, the matching stacks must take all of it.
   Into a slot given by index, the whole moved stack must fit in the stack there.
+- `slot` also takes a slot's key, the `string_key` `inspect contents` shows with `include: ["detail"]`, matched exactly;
+  to a player, `left_hand` and `right_hand` are the hands. A key no slot has is `slot_not_found`, one several slots
+  share `ambiguous_slot`, and a full hand `slot_occupied`.
+- `build item` fills a storage from a list: `items` takes up to 64 lines `{prefab, quantity, slot}`, planned together
+  before anything is made. If one line does not fit, the call is refused (`no_room`, with its index) and nothing is made.
 - Only slots you could click in the game are used. A hidden slot (a cable coil's internal slot, a vending machine's
   store) is refused with `slot_refuses`: the game keeps it for itself, and a coil destroys whatever is in it when it is
   used up. An item already in a hidden slot can still be moved out, to rescue one put there by mistake. The same
@@ -168,6 +173,8 @@ be undone: `build item` makes new ones.
   `Color` logic type, such as the LED display, cannot be painted (`has_color_state`), as with a spray can; its
   `previous_color` is the state colour it shows. Lights paint. A thing with no colour has `index` and `name` null.
   Up to 256 `items` entries per call.
+- `network` paints every piece of a pipe, cable or chute network: give its id, a piece on it, or a device with `kind`.
+  `include: ["devices"]` paints its devices too. It reports first; `confirm: true` paints.
 - Both sync to other players and are saved with the world.
 
 ## SDB Silo

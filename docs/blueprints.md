@@ -16,10 +16,17 @@ place there again: a vent with nothing behind it pastes and works, and can never
 
 ## Three forms
 
-**Paste:**
+**Paste** is a cheat. Without `confirm` the call only reports: what the file holds (`entries`), where it would land,
+`notes` and `problems`.
 
 ```json
 { "what": "blueprint", "blueprint": "airlock-3x3", "at": [701, 200, 655], "turn": 90 }
+```
+
+The same call with `confirm: true` pastes it:
+
+```json
+{ "what": "blueprint", "blueprint": "airlock-3x3", "at": [701, 200, 655], "turn": 90, "confirm": true }
 ```
 
 - `blueprint`: a file in BlueprintMod's Blueprints folder, or an absolute path; either with or without `.blueprint` (an
@@ -30,8 +37,8 @@ place there again: a vent with nothing behind it pastes and works, and can never
 - `turn`: 0 (default), 90, 180 or 270, added to the angle the blueprint was copied at, so every piece stays on the
   grid.
 
-The reply comes at once: `job_id`, `file`, `entries`, `anchor`, `rotation`, `copy_y_angle` and
-`expected_duration_s`. BlueprintMod then places the pieces over 2 to 30 seconds (0.15 s per entry).
+Only the confirmed call starts a paste and has a `job_id`; it comes with `file`, `entries`, `anchor`, `rotation`,
+`copy_y_angle` and `expected_duration_s`. BlueprintMod then places the pieces over 2 to 30 seconds (0.15 s per entry).
 
 **Progress:** `inspect {what: "job", id: "paste"}` reports the last paste this tool started: `active`, `complete`,
 `cancelled`, `created`, `failed`, `skipped`, `pasted`, `standing`, and `other_active` when a paste this tool did not
