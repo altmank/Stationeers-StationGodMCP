@@ -1,0 +1,249 @@
+{
+  "version": 1,
+  "mod": "StationGodMCP",
+  "kind": "workshop_mod",
+  "dependencies": [
+    {
+      "mod": "Lattice",
+      "property": "LatticeApiDir"
+    }
+  ],
+  "vendored": [],
+  "build": {
+    "project": "StationGodMCP.csproj",
+    "configuration": "Release",
+    "needs_game": true,
+    "properties": {
+      "StationGodPackage": "true",
+      "SourceRevisionId": "{commit}"
+    },
+    "dev_properties": {}
+  },
+  "about_xml": "About/About.xml",
+  "package": [
+    {
+      "from_repo": "About",
+      "to": "About"
+    },
+    {
+      "from_repo": "GameData",
+      "to": "GameData"
+    },
+    {
+      "from_repo": "LICENSE",
+      "to": "LICENSE"
+    },
+    {
+      "from_repo": "lint-rules.json",
+      "to": "lint-rules.json"
+    },
+    {
+      "from_repo": "Sidecar/README.txt",
+      "to": "Sidecar/README.txt"
+    },
+    {
+      "from_build": "StationGodMCP.Server-portable.zip",
+      "to": "Sidecar/StationGodMCP.Server-portable.zip"
+    },
+    {
+      "from_build": "StationGodMCP.dll",
+      "to": "StationGodMCP.dll"
+    }
+  ],
+  "external_files": [],
+  "check": [
+    {
+      "name": "Lattice, to build against",
+      "proves": "Lattice can be built as it is now, so that this mod can be built against it.",
+      "run": [
+        "dotnet",
+        "build",
+        "{Lattice}/src/Lattice.Game/Lattice.Game.csproj",
+        "-c",
+        "Release",
+        "--nologo"
+      ],
+      "minutes": 3
+    },
+    {
+      "name": "Lattice, for the tests",
+      "proves": "The parts of Lattice that the tests use can be built.",
+      "run": [
+        "dotnet",
+        "build",
+        "{Lattice}/src/Lattice.Testing/Lattice.Testing.csproj",
+        "-c",
+        "Release",
+        "--nologo"
+      ],
+      "minutes": 3
+    },
+    {
+      "name": "one version",
+      "proves": "The version is the same in all five places, the Workshop's limits hold, and line endings are as they should be.",
+      "run": [
+        "python3",
+        "-I",
+        "tools/tests/check_package.py"
+      ],
+      "minutes": 1
+    },
+    {
+      "name": "build",
+      "proves": "The mod and the program beside it compile against the game and Lattice, and what the package needs of them is there.",
+      "run": [
+        "dotnet",
+        "build",
+        "StationGodMCP.csproj",
+        "-c",
+        "Release",
+        "--nologo",
+        "-p:StationGodPackage=true",
+        "-p:LatticeApiDir={Lattice}/artifacts/Release/Lattice"
+      ],
+      "minutes": 5
+    },
+    {
+      "name": "tests",
+      "proves": "Its own tests, without those that need Windows: they are marked in the code, and nearly all of them talk through the Windows pipe.",
+      "run": [
+        "dotnet",
+        "test",
+        "tests/StationGodMCP.Tests/StationGodMCP.Tests.csproj",
+        "-c",
+        "Release",
+        "--nologo",
+        "--filter",
+        "Needs!=Windows",
+        "-p:LatticeApiDir={Lattice}/artifacts/Release/Lattice"
+      ],
+      "minutes": 10,
+      "tests_at_least": 2400
+    },
+    {
+      "name": "built mod",
+      "proves": "Every game method and field the built mod names is in this game, and it loads without Lattice.",
+      "run": [
+        "python3",
+        "-I",
+        "tools/tests/built_mod.py",
+        "bin/Release/netstandard2.1/StationGodMCP.dll",
+        "tests/StationGodMCP.Tests/StationGodMCP.Tests.csproj",
+        "-c",
+        "Release",
+        "--nologo",
+        "--no-build",
+        "-p:LatticeApiDir={Lattice}/artifacts/Release/Lattice"
+      ],
+      "minutes": 3,
+      "tests_at_least": 3
+    },
+    {
+      "name": "Python client",
+      "proves": "What the agent's scripts call works, and its part made from the catalogue fits the catalogue.",
+      "run": [
+        "python3",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "clients/python/tests"
+      ],
+      "minutes": 3,
+      "tests_at_least": 120
+    },
+    {
+      "name": "whole package",
+      "proves": "The package has both programs the install guide names, and the version is written up for players.",
+      "run": [
+        "python3",
+        "-I",
+        "tools/tests/check_package.py",
+        "--version"
+      ],
+      "minutes": 1,
+      "when": "before_a_version"
+    }
+  ],
+  "may_write": [
+    "src/",
+    "tests/",
+    "catalogue/",
+    "generated/",
+    "clients/",
+    "tools/",
+    "GameData/",
+    "docs/",
+    "lint-rules.json",
+    "Sidecar/README.txt",
+    "README.md",
+    "CHANGELOG.md"
+  ],
+  "never_write": [
+    "tools/tests/",
+    "tools/test-worlds/vm/"
+  ],
+  "needs": [
+    {
+      "name": "dotnet",
+      "version": "10.0"
+    },
+    {
+      "name": "dotnet-runtime",
+      "version": "8.0"
+    },
+    {
+      "name": "nuget-packages",
+      "version": null
+    },
+    {
+      "name": "game-managed",
+      "version": null
+    },
+    {
+      "name": "python3",
+      "version": null
+    },
+    {
+      "name": "git",
+      "version": null
+    }
+  ],
+  "release": {
+    "numbers": [
+      {
+        "path": "StationGodMCP.csproj",
+        "pattern": "<Version>([^<]+)</Version>"
+      },
+      {
+        "path": "src/StationGodMCP.Mod/StationGodMod.cs",
+        "pattern": "public const string Version = \"([^\"]+)\";"
+      },
+      {
+        "path": "About/About.xml",
+        "pattern": "<Version>([^<]+)</Version>"
+      },
+      {
+        "path": "src/StationGodMCP.Server/StationGodMCP.Server.csproj",
+        "pattern": "<Version>([^<]+)</Version>"
+      },
+      {
+        "path": "src/StationGodMCP.Server/Program.cs",
+        "pattern": "internal const string ServerVersion = \"([^\"]+)\";"
+      }
+    ],
+    "changelog": "CHANGELOG.md",
+    "about_changelog": true
+  },
+  "code": {
+    "src": "src",
+    "dll": "StationGodMCP.dll",
+    "key_guards": [
+      "src/StationGodMCP.Mod/Api/Shared/Game/KeyGuard.cs"
+    ]
+  },
+  "documents": [
+    "README.md",
+    "docs/"
+  ]
+}
