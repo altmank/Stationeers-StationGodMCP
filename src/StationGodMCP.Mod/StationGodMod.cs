@@ -259,6 +259,7 @@ public sealed class StationGodMod : ModBehaviour
                 StopServers("world_unloaded");
                 Net.ViewReporter.Tick();
                 Previews.Tick();
+                GhostBoardStore.Tick(); // takes this game's Lattice; nothing is loaded or saved on a client
                 Ghosts.Tick();
                 GhostControls.Tick();
                 Highlights.Tick();
