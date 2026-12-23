@@ -28,7 +28,7 @@ connections and guard against merging networks, which `build structure` does not
 | `build finish` | Build a placed structure on to a later build state, paying each state's materials as a player's construction does. | `id`, `state` (default the next), `materials`, `free` (a cheat) |
 | `remove structure` | Remove structures as deconstructing them by hand would. Up to 256 in one job, by id or every one in a `box` (at most 32 m a side; `prefab` filters it). | `id` or `box` + `prefab`, `allow: ["contents", "breach", "broken", "burst"]`, `refund_to` |
 | `remove terrain` | A cheat: dig out every terrain voxel in a box at once (see *Digging out terrain*). | `box`, `ores` (`drop` or `discard`), `confirm` |
-| `build terrain` | A cheat: fill a box's ground solid, back to the generated ground, level to a flat plane, or fill its enclosed voids (see *Filling and levelling terrain*). | `box`, `mode` (`solid`, `original`, `level`, `voids`), `level`, `ores`, `confirm` |
+| `build terrain` | A cheat: fill a box's ground solid, back to the generated ground, level to a flat plane, or fill its enclosed voids (see *Filling and levelling terrain*). | `box`, `mode` (`solid`, `original`, `level`, `voids`), `level`, `ores`, `into_frames`, `confirm` |
 | `find void` | Enclosed empty pockets underground in a box, each with the box to fill it with (see *Finding voids*). | `box`, `min_cells` |
 
 ## Replacing walls and frames
@@ -42,7 +42,8 @@ connections and guard against merging networks, which `build structure` does not
 
    or `swap frame {what: "frame", room: "12"}` to finish that room's unfinished frames. Read `ready`, `problems`, `pieces` (each
    piece's target, what it blocks before and after, the pressure on its faces, its materials), `materials` and `rooms`.
-3. The same call with `confirm: true`, then poll `inspect {what: "job", id: "<job id>"}` until the status is `applied`.
+3. The same call with `confirm: true`. It answers when the job is done (status `applied`), or after `max_wait`
+   (30 seconds by default) with `running: true`; only then poll `inspect {what: "job", id: "<job id>"}`.
 4. `find room` again: the room keeps its id, its cells and its air.
 
 **What is supported.**
@@ -144,8 +145,9 @@ Tool wear, welder fuel and battery charge are not charged.
    `at` (the cell a pipe or cable joining it would stand in), `toward`, `type` and `role`, where they would land at
    that position and turn, in `survey area`'s shape. Check them before building, and turn the device if a port lands
    in the wrong cell.
-3. The same call with `confirm: true`; poll `inspect {what: "job", id: "<job id>"}`. `result.verification` confirms
-   each piece stands as planned: prefab, position, turn, build state, label and colour.
+3. The same call with `confirm: true`. It answers when the job is done, or after `max_wait` (30 seconds by default)
+   with `running: true`; only then poll `inspect {what: "job", id: "<job id>"}`. `result.verification` confirms each
+   piece stands as planned: prefab, position, turn, build state, label and colour.
 
 - **Position:** `at` is any point in the cell, snapped as the placement cursor snaps it. A 2 m device snaps to its
   cell's centre. A face-placed piece (an elevator shaft or level) stands on the face of the cell its front faces into,
@@ -252,7 +254,7 @@ when left out). Each placement may give its own `tint`, so one call can show sev
 With `xray: true` a ghost behind walls, frames or terrain still shows, fainter, and the parts in view brighter.
 
 `run` previews a cable, pipe or chute run: it takes `build cable`, `pipe` or `chute`'s options with `what`
-(`{what: "pipe", grade: "insulated", waypoints: [...]}`), plans it as the build would (nothing is built) and draws
+(`{what: "pipe", grade: "insulated_gas", waypoints: [...]}`), plans it as the build would (nothing is built) and draws
 each new or changed piece, as a ghost or as its cell's box; the reply's `run` says whether the build would take it as
 it is, how many pieces it lays, and the plan's problems and warnings. `from_plan` takes a `plan route` or `plan spot`
 ref (`"r9"`, `"r9.spots.2"`): a route is drawn as its run, a spot as its placement.
@@ -286,7 +288,7 @@ In the game:
 | `GhostModeKey` | Ctrl+G | Ghost mode: with a kit in hand, a click places a ghost of the structure instead of building it (nothing paid; allowed where the game would not build yet). The cursor takes the ghost tint. |
 | `MenuKey` | Ctrl+Shift+G | The ghost menu: search any structure and place ghosts of it without its kit (right click or Escape stops), pick the tint, switch ghost mode and visibility. |
 | `RemoveGhostKey` | Delete | In ghost mode or while placing from the menu: takes off the ghost under the crosshair (drawn brighter). |
-| `ShowGhostsKey` | Ctrl+H | Hides or shows every ghost in your game. |
+| `ShowGhostsKey` | Ctrl+H | Hides or shows every ghost in your game, with Lattice also those other mods placed. |
 
 The ghost keys are ignored while any text field has focus (the Stationpedia search, the console, a labeller or sign, the IC10 editor); Escape still closes the ghost menu.
 
@@ -498,8 +500,11 @@ go.
 
 Guards, every mode:
 
-- **Structures are never buried.** A voxel whose 2 m cell holds a frame, wall or large device, or whose 0.5 m cells
-  hold a pipe, cable, chute or device, is left as it is (`structure_kept`): the ground stops at the frames' faces.
+- **Structures are never buried.** A voxel inside a frame, wall or large device is left as it is (`structure_kept`):
+  the ground stops at the frames' faces. `into_frames` (0 to 4, default 0) lets the fill reach that many metres into
+  the frames, for a smooth meeting.
+- **Pipes, cables and chutes in open ground can be covered.** `covers` names each one outside the frames that the fill
+  would bury; read it in the report before you confirm.
 - **Players are never buried.** A fill that would raise ground where a player stands is refused
   (`player_in_fill`); `players_in_box` names who stands in the box (they fall where `level` digs).
 - Bedrock (below y 2) is never changed. Where `level` or `original` digs, ore is dropped or discarded as `ores` says.

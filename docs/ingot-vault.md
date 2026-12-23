@@ -16,7 +16,7 @@ If an Ingot Vault update renames something they use, they answer `ingot_vault_ch
 | `inspect vault` | What each vault stores, exactly: ingots in grams of their reagent, ores and ices as counts. Also every Remote Vault and the vault it reaches. | `id` (optional) |
 | `move item` (into a vault) | Put ingots, ores and ices into a vault's store from wherever they are: your inventory at any depth, a container, the ground. Whole items or part of a stack. | `to` (the vault); `items: [{id, quantity}]`, `id`, or a filter (`prefab`, `location`, `within`, `category`, ...) |
 | `move item` (out of a vault) | Take an amount out of a vault's store, made straight into your inventory or another holder's slots. | `source` (the vault), `prefab` or `reagent`, `quantity`, `to` (required) |
-| `move item` (vault to vault) | Move stored ingots, ores and ices from one vault's store straight into another's. No item is made. | `source`, `to`; `items: [{prefab or reagent, quantity}]` (default everything) |
+| `move item` (vault to vault) | Move stored ingots, ores and ices from one vault's store straight into another's. No item is made. | `source`, `to`; `items: [{prefab or reagent, quantity}]`, or `items: "all"` for everything (required, unless one `prefab` or `reagent` names a single line) |
 
 The `id` of `inspect vault`, and the `source` and `to` of a move, may be a Remote Vault: the calls then use the one vault
 on its data network, as the Remote Vault does.
@@ -73,7 +73,8 @@ The reply lists `placed` (`merged`, `slot` or `ground`, with the stack's id) and
 { "source": "132000", "to": "140000", "items": [{ "prefab": "ItemIce", "quantity": 200 }] }
 ```
 
-Two hundred ice from one vault's store into another's. Leave `items` out to move everything the first vault holds.
+Two hundred ice from one vault's store into another's. `items: "all"` moves everything the first vault holds;
+with `items` left out and no `prefab` or `reagent` named, the call is refused (`missing_target`).
 Each entry names a line by `prefab` or `reagent` (ingots), with `quantity` in grams of ingot or a
 whole count of ore or ice (default all of it). Asking for more than the source holds moves what it holds and marks the
 entry `partial`. A vault has no capacity limit, so the target takes everything.

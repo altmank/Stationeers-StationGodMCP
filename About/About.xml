@@ -57,7 +57,7 @@ Everything the agent built or changed is ordinary game content and stays. The on
 [*][b]Trust:[/b] the agent gets real read and write access to the world, including console commands and device memory. Use an agent you trust, and save first.
 [*][b]Gateways are optional:[/b] the agent reaches every device in the world without one. A gateway only narrows a call to the devices on its data networks.
 [*][b]After a game update[/b] the mod checks every game member it relies on at load; a missing one turns off only the tools that need it, and the agent is told why.
-[*][b]No agent connects?[/b] Look in the BepInEx log for lines starting [b][StationGodMCP][/b].
+[*][b]No agent connects?[/b] Look in the BepInEx log for lines marked [b]StationGod MCP[/b].
 [/list]
 
 [hr][/hr]

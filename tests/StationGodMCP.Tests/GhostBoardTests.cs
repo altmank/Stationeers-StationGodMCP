@@ -269,6 +269,52 @@ public sealed class GhostBoardTests
         Assert.Equal(new long[] { 5 }, mirror.All.ConvertIds());
     }
 
+    [Fact]
+    public void AMirroredChangeGoesLastAndTheLastOfARepeatedIdWins()
+    {
+        GhostBoard mirror = new GhostBoard();
+        mirror.Apply(true, new[] { Ghost(1, 0).WithId(5), Ghost(2, 1).WithId(6), Ghost(3, 2).WithId(7) }, new long[0]);
+
+        mirror.Apply(false, new[] { Ghost(1, 0, label: "first").WithId(5), Ghost(4, 3).WithId(8),
+            Ghost(1, 0, label: "last").WithId(5) }, new long[] { 5, 6 });
+
+        Assert.Equal(new long[] { 7, 8, 5 }, mirror.All.ConvertIds());
+        Assert.Equal("last", mirror.All[2].Label);
+    }
+
+    // A world with a large plan, or a large plan restyled, is mirrored in one frame: 8 times the ghosts may take about
+    // 8 times as long, not 64. The best of several runs, so a busy machine does not fail it.
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void MirroringTakesTimeInStepWithTheNumberOfGhosts(bool reset)
+    {
+        BoardGhost[] many = Enumerable.Range(0, 32_000).Select(i => Ghost(1, i).WithId(i + 1)).ToArray();
+        BoardGhost[] few = many.Take(4_000).ToArray();
+        Best(few, reset);
+
+        double small = Best(few, reset);
+        double large = Best(many, reset);
+
+        Assert.True(large < 24 * small, $"4,000 ghosts took {small:F2} ms, 32,000 took {large:F2} ms");
+    }
+
+    private static double Best(BoardGhost[] ghosts, bool reset)
+    {
+        GhostBoard board = new GhostBoard();
+        board.Apply(true, ghosts, new long[0]);
+        double best = double.MaxValue;
+        for (int run = 0; run < 5 && (run < 2 || best < 200); run++)
+        {
+            System.Diagnostics.Stopwatch watch = System.Diagnostics.Stopwatch.StartNew();
+            board.Apply(reset, ghosts, new long[0]);
+            best = Math.Min(best, watch.Elapsed.TotalMilliseconds);
+        }
+
+        Assert.Equal(ghosts.Length, board.Count);
+        return best;
+    }
+
     // ---- wires ----
 
     [Fact]

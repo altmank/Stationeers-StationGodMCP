@@ -184,7 +184,7 @@ internal static class ClosedRooms
             Vector3 centre = grid.Value.ToVector3();
             sum.AddCell(centre.x, centre.y, centre.z);
             cells?.Add(GameLookup.ViewOf(centre));
-            Atmosphere atmosphere = air.SampleGlobalAtmosphere(grid);
+            Atmosphere atmosphere = air.SampleGlobalAtmosphere(grid, allowCrewModules: true);
             if (atmosphere == null)
             {
                 continue;

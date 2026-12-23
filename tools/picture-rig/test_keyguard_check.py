@@ -5,10 +5,10 @@
 import keyguard_check as k
 
 LOG = "\n".join([
-    "[StationGodMCP] started",
-    "[StationGodMCP] [Ghosts] menu open",
-    "[StationGodMCP] [Ghosts] menu closed",
-    "[StationGodMCP] [Ghosts] menu open",
+    "[Info   :StationGod MCP] started",
+    "[Info   :StationGod MCP] [Ghosts] menu open",
+    "[Info   :StationGod MCP] [Ghosts] menu closed",
+    "[Info   :StationGod MCP] [Ghosts] menu open",
 ])
 
 

@@ -76,7 +76,7 @@ internal static class StructureSwapper
         catch (Exception exception)
         {
             // Stackable.OnUseItem after the piece is swapped: the swap stands, the run stops after it.
-            StationGodMod.LogWarning($"replace charge for {swap.OldId} failed: {exception}");
+            StationGodMod.LogWarning($"replace charge for {swap.Old.PrefabName}#{swap.OldId} failed: {exception}");
             if (log.StoppedAt == null)
             {
                 log.StoppedAt = new StructureStopView(new ThingId(swap.OldId),
@@ -179,7 +179,7 @@ internal sealed class OneStructureSwap
         catch (Exception exception)
         {
             // Any game call of the swap (Thing.Create, the build state, OnServer.Destroy) failing part way.
-            StationGodMod.LogWarning($"replace swap of {_swap.OldId} failed: {exception}");
+            StationGodMod.LogWarning($"replace swap of {_swap.Old.PrefabName}#{_swap.OldId} failed: {exception}");
             Recover(log, exception);
         }
     }
@@ -224,7 +224,7 @@ internal sealed class OneStructureSwap
         }
         catch (Exception again)
         {
-            StationGodMod.LogWarning($"replace recovery of {_swap.OldId} failed: {again}");
+            StationGodMod.LogWarning($"replace recovery of {_swap.Old.PrefabName}#{_swap.OldId} failed: {again}");
             Stop(log, "rollback_failed",
                 $"{exception.Message} Then restoring the old piece failed: {again.Message}. Check " +
                 $"{_swap.Old.PrefabName} {_swap.OldId} in game.", false, Built != null);

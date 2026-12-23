@@ -20,7 +20,8 @@ memory, but for any device in the world at once and without a chip.
 | Call | What it does | Main options |
 | --- | --- | --- |
 | `find device` | Every device in the world, or on one gateway's networks. | `name`, `prefab`, `gateway` |
-| `inspect device` | One device and every logic type it can read or write; for a rocket's device its rocket, for an umbilical its pairing, for a Logic Rocket Uplink its downlink (see *Rockets and umbilicals*). | `id` |
+| `inspect device` | One device and every logic type it can read or write; for a rocket's device its rocket, for an umbilical its pairing, for a Logic Rocket Uplink its downlink (see *Rockets and umbilicals*). `include: ["interactables"]` lists its switches and buttons, for `write interact` (after 2.22.0). | `id`, `include: ["logic_types", "interactables"]` |
+| `write interact` | Press a thing's switch or button as the player does (after 2.22.0; see *Pressing a switch*). | `id`, `interactable`, `state`, `hand`, `force` (a cheat) |
 | `write uplink` | Point a Logic Rocket Uplink at a downlink, as a screwdriver would. | `id`, `downlink` |
 | `read logic` | Read one logic value. | `id`, `logic` |
 | `write logic` | Write one logic value; the reply reads it back at once (`current_value`). | `id`, `logic`, `value` |
@@ -28,8 +29,8 @@ memory, but for any device in the world at once and without a chip.
 | `write logic` | Up to 256 writes in order, in one call. | `writes: [{id, logic, value}]` |
 | `read logic` | A control loop's whole read in one call, all in one frame (1.10.0+): logic, slot logic, an atmosphere and reagents of up to 128 things, plus the clock (see *One read per tick*). | `reads: [{id, logic, slots, atmosphere, reagents}]`, `include: ["clock"]`, or an `id` list with a `logic` list |
 | `read memory` | Up to 512 consecutive values from a device with memory (an IC Housing's or suit's chip stack, a Logic Sorter, a satellite dish, a fabricator; a Logic Memory has only `Setting`). | `id`, `start`, `count` |
-| `write memory` | Up to 512 consecutive values into such a device. | `id`, `start`, `values` |
-| `inspect slots` | A device's slots, what is in them, what each slot takes, and every slot logic value. Changes nothing. Devices only: for a crate, the lander or a tool use `inspect contents`. | `id`, `slot` |
+| `write memory` | A cheat: up to 512 consecutive values into such a device. Reports first; `confirm: true` writes them, and `undo` takes them back. | `id`, `start`, `values`, `confirm` |
+| `inspect slots` | A device's slots, what is in them, what each slot takes, and every slot logic value. Changes nothing. Devices only: for a crate, the lander or a tool use `inspect contents`. Lists 32 slots; `list_limits: {"slots": 100}` lists more. | `id`, `slot`, `list_limits` |
 | `read snapshot` | Many devices and their logic values at one instant, in one game frame. Without `logic`, gas and liquid ratios reading 0 are left out and counted in `zero_ratios_omitted`. | `id`, `prefab`, `name`, `logic`, `include: ["zero_ratios"]`, `limit` (default 2) |
 | `read sample` | Record up to 32 values for up to 30 seconds; the first readings plus every change, timestamped. | `reads: [{id, logic}]`, `seconds` (default 5), `interval` (default 0.5) |
 | `inspect connections` | A pipe, cable, chute or device's ends and what each joins. | `id` |
@@ -43,6 +44,22 @@ memory, but for any device in the world at once and without a chip.
 | `server console` | The latest console lines, including Unity errors and stack traces. | `lines` |
 | `server info` | Mod version, pipe name, call statistics per method, and every game member the mod relies on. | none |
 | `server profiling` | Switch the runtime profiler on or off, clear it, or read its report: what StationGod costs the main thread per frame, per call and per job tick hold (see *Profiling a running server*). | `action`, `slow_frame_ms`, `csv` |
+
+## Pressing a switch
+
+`write interact` (after 2.22.0) presses a switch or button the way the player's click does, so a thing with no logic
+type for it can be used too.
+
+```json
+{ "what": "interact", "id": "4860097", "interactable": "OnOff" }
+```
+
+- `interactable` is a name or an index from `inspect device` with `include: ["interactables"]`; an unknown one answers
+  `interactable_not_found` with the names there are. `state` leaves it in that state instead of what a click does.
+- The player must be within 3 m, measured from the eye (`out_of_range` otherwise): `move player {to, stand}` puts them
+  there. `force: true` presses from further away and is a cheat.
+- The game is asked first; when it says no, `not_accepted` carries its own reason and nothing is pressed.
+- `hand: "held"` presses with what the player holds. Host only.
 
 ## One read per tick: `read logic` (1.10.0+)
 

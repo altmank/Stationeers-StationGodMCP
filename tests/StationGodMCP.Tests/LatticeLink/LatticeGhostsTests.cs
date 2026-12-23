@@ -194,6 +194,34 @@ public sealed class LatticeIsolationTests
         Assert.Empty(wrong);
     }
 
+    // A joined player's game takes Lattice's ghosts too: without this its ghost menu counted 0 and Delete did nothing.
+    // Source only: what it does in a joined game shows in a run of two games.
+    [Fact]
+    public void AJoinedGameReadsTheGhostBoardBeforeItDrawsAndPicksGhosts()
+    {
+        string source = Source("StationGodMod.cs");
+        int client = source.IndexOf("if (!NetworkManager.IsServer)", StringComparison.Ordinal);
+        string branch = source.Substring(client, source.IndexOf("return;", client, StringComparison.Ordinal) - client);
+
+        int board = branch.IndexOf(" GhostBoardStore.Tick();", StringComparison.Ordinal);
+        Assert.True(board >= 0, "the client's part of Update never ticks GhostBoardStore, so it never takes Lattice's board");
+        Assert.True(board < branch.IndexOf(" Ghosts.Tick();", StringComparison.Ordinal));
+    }
+
+    // Ctrl+H and the menu's switch: Lattice draws the ghosts when it runs, so it must be told too.
+    [Fact]
+    public void TheShowGhostsSwitchReachesLattice()
+    {
+        string controls = Source("Api", "Shared", "Game", "GhostControls.cs");
+
+        Assert.Contains("LatticePresence.ShowBoard(", controls);
+        Assert.Single(System.Text.RegularExpressions.Regex.Matches(controls, @"Ghosts\.BoardVisible = "));
+    }
+
+    private static string Source(params string[] path) => System.IO.File.ReadAllText(System.IO.Path.Combine(
+        StationGodMCP.Tests.CatalogueChecks.CatalogueFiles.RepositoryRoot(), "src", "StationGodMCP.Mod",
+        System.IO.Path.Combine(path)));
+
     // Lattice's Port.Toward points out of the piece; StationGod's ports (find ghost, {ghost, port}) say the end a joining
     // piece needs, back into the port.
     [Fact]

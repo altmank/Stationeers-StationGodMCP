@@ -110,7 +110,8 @@ internal static class LayoutSettings
                 new AcceptableValueRange<double>(0.0, Pure.DoorBand.MaximumMetres)));
         if (Pure.DoorBand.FromMetres(_doorBand.Value, out string? error) == null)
         {
-            StationGodMod.LogWarning($"[Layout] DoorKeepOutBand: {error}; using {Pure.DoorBand.DefaultMetres} m.");
+            StationGodMod.LogWarning(System.FormattableString.Invariant(
+                $"[Layout] DoorKeepOutBand: {error}; using {Pure.DoorBand.DefaultMetres} m."));
         }
     }
 }

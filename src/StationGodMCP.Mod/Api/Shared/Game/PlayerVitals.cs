@@ -229,7 +229,7 @@ internal sealed class ThirstAir
 
         GridController? grid = GridController.World;
         AtmosphericsController? atmospherics = grid != null ? grid.AtmosphericsController : null;
-        Atmosphere? around = atmospherics?.SampleGlobalAtmosphere(human.WorldGrid);
+        Atmosphere? around = atmospherics?.SampleGlobalAtmosphere(human.WorldGrid, allowCrewModules: true);
         if (around == null)
         {
             return new ThirstAir(null, "none");

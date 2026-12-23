@@ -11,6 +11,7 @@ using Assets.Scripts.UI;
 using Assets.Scripts.Util;
 using BepInEx.Configuration;
 using HarmonyLib;
+using StationGodMCP.LatticeLink;
 using StationGodMCP.Pure;
 using StationGodMCP.Pure.RemoteView;
 using StationGodMCP.Pure.Verbs;
@@ -183,6 +184,21 @@ internal static class GhostControls
         Say(on ? "Ghost mode on: placing a kit now places a ghost, nothing is built." : "Ghost mode off.");
     }
 
+    /// <summary>Shows or hides every ghost in this game: those StationGod draws and those Lattice draws.</summary>
+    internal static void ShowBoard(bool visible)
+    {
+        if (Ghosts.BoardVisible == visible)
+        {
+            return;
+        }
+
+        Ghosts.BoardVisible = visible;
+        if (LatticePresence.Running)
+        {
+            LatticePresence.ShowBoard(visible);
+        }
+    }
+
     internal static void SetMenu(bool open)
     {
         if (MenuOpen == open)
@@ -292,7 +308,7 @@ internal static class GhostControls
 
         if (KeyGuard.Down(GhostSettings.VisibleKey))
         {
-            Ghosts.BoardVisible = !Ghosts.BoardVisible;
+            ShowBoard(!Ghosts.BoardVisible);
             Say(Ghosts.BoardVisible ? "Ghosts shown." : "Ghosts hidden.");
         }
 
@@ -421,7 +437,7 @@ internal sealed class GhostOverlay : MonoBehaviour
         }
 
         bool shown = GUILayout.Toggle(Ghosts.BoardVisible, $" Show ghosts ({GhostSettings.VisibleKey})");
-        Ghosts.BoardVisible = shown;
+        GhostControls.ShowBoard(shown);
         GUILayout.EndHorizontal();
 
         GUILayout.Label($"Colour: {GhostControls.TintName}   ghosts placed: {GhostBoardStore.Board.Count}");

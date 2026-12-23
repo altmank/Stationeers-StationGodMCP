@@ -209,6 +209,30 @@ internal static class LatticeLooks
         Pickable = top.Pickable.IsSome ? top.Pickable : under.Pickable,
     };
 
+    internal static readonly L.StyleLayerId HidingId = LatticeNames.Must(L.StyleLayerId.Create(LatticeNames.Mod, "hide-all"));
+
+    /// <summary>
+    /// The player's "ghosts hidden" (GhostControls.ShowBoard): while enabled every ghost on the board, whoever placed
+    /// it, is neither drawn nor picked in this game. Drafts (the piece at a cursor) and marks on built structures stay.
+    /// </summary>
+    internal static L.StyleLayerDescriptor HidingLayer(bool enabled)
+    {
+        L.StyleMatch others = new L.StyleMatch.Any(L.ValueList.From(new L.StyleMatch[]
+        {
+            new L.StyleMatch.Draft(), new L.StyleMatch.Pending(), new L.StyleMatch.Structure(),
+        }));
+        L.Style hidden = new L.Style
+        {
+            Presence = L.Option.Some(L.Presence.Hidden),
+            Pickable = L.Option.Some(L.Pickable.No),
+        };
+        return new L.StyleLayerDescriptor(HidingId, L.StyleBand.View, 0,
+            L.ValueList.Of(new L.StyleRule(new L.StyleMatch.Not(others), hidden)))
+        {
+            Enabled = enabled,
+        };
+    }
+
     internal static L.StyleLayerDescriptor Layer
     {
         get

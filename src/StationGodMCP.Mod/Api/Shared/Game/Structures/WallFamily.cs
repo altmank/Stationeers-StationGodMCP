@@ -132,7 +132,7 @@ internal sealed class WallFamily : StructureFamily
     // neighbour; none reads as 0.
     private static double PressureOf(AtmosphericsController air, GridPoint cell)
     {
-        Atmosphere? atmosphere = air.SampleGlobalAtmosphere(new WorldGrid(StructureSlots.GridOf(cell)));
+        Atmosphere? atmosphere = air.SampleGlobalAtmosphere(new WorldGrid(StructureSlots.GridOf(cell)), allowCrewModules: true);
         return atmosphere != null ? atmosphere.PressureGassesAndLiquids.ToDouble() : 0.0;
     }
 

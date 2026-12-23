@@ -325,7 +325,7 @@ def main(argv=None):
     ap.add_argument("--needs-checks", action="store_true",
                     help="the needs check alone (needs_check.py: write needs, inspect player and undo); "
                          "the pictures are skipped")
-    ap.add_argument("--game-log", default="", help="the guest's game log, Player.log (StationGod logs through Unity; the key guard check reads it)")
+    ap.add_argument("--game-log", default="", help="the guest's game log, Player.log (BepInEx writes StationGod's lines there too; the key guard check reads it)")
     a = ap.parse_args(argv)
     if a.keyguard and not a.game_log:
         ap.error("--keyguard needs --game-log")

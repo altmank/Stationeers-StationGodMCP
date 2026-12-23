@@ -33,8 +33,8 @@ internal sealed record StandOptions(double ReachM, double ClearM, FloorRule Floo
 /// <summary>One thing the player's body must stay clear of: its id as the refusal names it, and its body.</summary>
 internal sealed record StandObstacle(string Id, Box3 Body);
 
-/// <summary>What a ray down from the feet hit within reach of them: a structure (its id) or the terrain.</summary>
-internal sealed record StandFloor(string Name);
+/// <summary>What a ray down from a feet point hit: a structure (its id) or the terrain, and the height it hit at.</summary>
+internal sealed record StandFloor(string Name, double Y);
 
 /// <summary>Why candidate points were turned down, and how many: overlaps &lt;id&gt;, no_floor, out_of_reach, line_blocked.</summary>
 internal sealed record StandRejection(string Reason, int Count);
@@ -61,17 +61,24 @@ internal abstract record StandResult
 }
 
 /// <summary>
-/// Where move player's stand puts the player: feet on rings around the target's body at its base height (or, with on,
-/// across the top of its footprint), each tried for clearance of every body, a floor, reach and a clear line, and the
-/// passing point nearest the player wins. The world is read through two functions so the search runs on fakes.
+/// Where move player's stand puts the player: feet on rings around the target's body, on the floor below its base (a
+/// switch hangs on a wall well above it; with floor any, at the base height), or, with on, across the top of its
+/// footprint. Each is tried for a floor, clearance of every body, reach and a clear line, and the passing point nearest
+/// the player wins. The world is read through two functions so the search runs on fakes.
 /// </summary>
 internal static class StandSearch
 {
-    /// <summary>The eye's height above the feet. A standing player's camera sits near the head; the in-game run measures it.</summary>
-    internal const double EyeHeightM = 1.6;
+    /// <summary>
+    /// The first-person camera's height above the feet: 0.987 m read from the game's player at scale 1 (the modelling
+    /// kit's game run of 2026-10-21); the whole player is 1.21 m tall.
+    /// </summary>
+    internal const double EyeHeightM = 1.0;
 
-    /// <summary>How far below the feet a floor may lie and still hold the player.</summary>
+    /// <summary>With on, how far below the target's top a floor may lie and still hold the player.</summary>
     internal const double FloorDropM = 0.3;
+
+    /// <summary>How far below the target's base a floor is looked for, so one too far down is refused as out_of_reach.</summary>
+    internal const double FloorSearchM = 10.0;
 
     /// <summary>A body whose top is no higher than this above the feet is the floor, not something to stand clear of.</summary>
     internal const double FloorThickM = 0.15;
@@ -85,18 +92,19 @@ internal static class StandSearch
     /// <param name="target">The target's body.</param>
     /// <param name="from">Where the player is now: the nearest passing point to it wins.</param>
     /// <param name="obstacles">Every body to stay clear of, the target's own among them unless on is set.</param>
-    /// <param name="floorBelow">The floor under a feet point within FloorDropM, or null.</param>
+    /// <param name="floorBelow">The first floor under a point within so many metres, or null.</param>
     /// <param name="lineClear">Whether nothing blocks the line from the eye to a point on the target.</param>
     internal static StandResult Find(Box3 target, Vec3 from, StandOptions options, IReadOnlyList<StandObstacle> obstacles,
-        Func<Vec3, StandFloor?> floorBelow, Func<Vec3, Vec3, bool> lineClear)
+        Func<Vec3, double, StandFloor?> floorBelow, Func<Vec3, Vec3, bool> lineClear)
     {
         Dictionary<string, int> rejected = new();
         int tried = 0;
         StandResult.Stand? best = null;
-        foreach (Vec3 feet in Candidates(target, options))
+        foreach (Vec3 point in Candidates(target, options))
         {
             tried++;
-            string? reason = Rejection(feet, target, options, obstacles, floorBelow, lineClear, out StandFloor? floor,
+            Vec3 feet = point;
+            string? reason = Rejection(ref feet, target, options, obstacles, floorBelow, lineClear, out StandFloor? floor,
                 out double eyeToTarget);
             if (reason != null)
             {
@@ -132,11 +140,26 @@ internal static class StandSearch
         new(Math.Clamp(point.X, box.Min.X, box.Max.X), Math.Clamp(point.Y, box.Min.Y, box.Max.Y),
             Math.Clamp(point.Z, box.Min.Z, box.Max.Z));
 
-    private static string? Rejection(Vec3 feet, Box3 target, StandOptions options, IReadOnlyList<StandObstacle> obstacles,
-        Func<Vec3, StandFloor?> floorBelow, Func<Vec3, Vec3, bool> lineClear, out StandFloor? floor, out double eyeToTarget)
+    // Why the point is turned down, or null; the feet are lowered onto the floor found below them.
+    private static string? Rejection(ref Vec3 feet, Box3 target, StandOptions options, IReadOnlyList<StandObstacle> obstacles,
+        Func<Vec3, double, StandFloor?> floorBelow, Func<Vec3, Vec3, bool> lineClear, out StandFloor? floor, out double eyeToTarget)
     {
         floor = null;
         eyeToTarget = 0;
+        if (options.Floor == FloorRule.Required)
+        {
+            floor = floorBelow(feet, options.On ? FloorDropM : FloorSearchM);
+            if (floor == null)
+            {
+                return "no_floor";
+            }
+
+            if (!options.On)
+            {
+                feet = new Vec3(feet.X, floor.Y, feet.Z);
+            }
+        }
+
         Box3 body = BodyWithClearance(feet, options.ClearM);
         foreach (StandObstacle obstacle in obstacles)
         {
@@ -148,15 +171,6 @@ internal static class StandSearch
             if (body.Penetration(obstacle.Body) > Touch)
             {
                 return "overlaps " + obstacle.Id;
-            }
-        }
-
-        if (options.Floor == FloorRule.Required)
-        {
-            floor = floorBelow(feet);
-            if (floor == null)
-            {
-                return "no_floor";
             }
         }
 

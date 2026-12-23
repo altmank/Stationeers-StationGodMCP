@@ -166,7 +166,7 @@ internal sealed class PieceSwap
         {
             // Any game call of the swap (Thing.Create, network Add or Remove, OnServer.Destroy) failing: the run stops
             // here and reports what this piece had reached.
-            StationGodMod.LogWarning($"upgrade swap of {_swap.Old.ReferenceId} failed: {exception}");
+            StationGodMod.LogWarning($"upgrade swap of {_swap.Old.PrefabName}#{_swap.Old.ReferenceId} failed: {exception}");
             Stop(log, "swap_failed", exception.Message);
         }
     }

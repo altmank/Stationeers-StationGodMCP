@@ -67,6 +67,9 @@ For maintainers and anyone who wants to build the mod themselves.
 
 - **One version in five places:** `StationGodMCP.csproj`, `StationGodMod.Version`, `About\About.xml`,
   `StationGodMCP.Server.csproj` and `Program.ServerVersion`. The build stops if they differ.
+- **Game calls:** every game method and field the built DLL names is looked up in the game's `Assembly-CSharp.dll`, and
+  a missing one stops the build. A game update can change a method so that the source still compiles and only a DLL
+  built earlier fails.
 - **Workshop limits:** the `About.xml` description and change note must each stay under 8000 characters; a preview
   image over 1 MB gets a warning.
 

@@ -36,6 +36,9 @@ internal static class LatticeBoard
     // The system whose events StationGod listens to; a board reset within one world keeps it (no second subscription).
     private static L.IGhostSystem? _heard;
 
+    // The layer that hides every ghost while the player has them hidden, added once per heard system and switched.
+    private static L.IStyleLayer? _hiding;
+
     private static L.PlanId? _agentPlan;
 
     // The agent's plan may have emptied (its ghosts built, or the agent took them off): the next Tick closes it if so.
@@ -183,6 +186,19 @@ internal static class LatticeBoard
     /// <summary>The running Lattice's contract version, or null outside a world.</summary>
     internal static string? Version => _system is { } system ? $"{system.Version.Major}.{system.Version.Minor}" : null;
 
+    /// <summary>Shows or hides Lattice's ghosts in this game (the player's show ghosts switch).</summary>
+    internal static void ShowBoard(bool visible)
+    {
+        if (visible)
+        {
+            _hiding?.Disable();
+        }
+        else
+        {
+            _hiding?.Enable();
+        }
+    }
+
     internal static void Tick()
     {
         if (_system is { } attached)
@@ -209,6 +225,7 @@ internal static class LatticeBoard
     {
         _system = null;
         _heard = null;
+        _hiding = null;
         _agentPlan = null;
         _closeEmpty = false;
         Answered.Clear();
@@ -543,6 +560,19 @@ internal static class LatticeBoard
                 OnceLog.Warning("lattice_look", $"Lattice refused StationGod's ghost look ({LatticeText.Of(why)}): " +
                                                 "its ghosts draw in Lattice's default look.");
             }
+
+            L.Result<L.IStyleLayer, L.Reason> hiding = system.Styles.Add(LatticeLooks.HidingLayer(!Ghosts.BoardVisible));
+            _hiding = hiding.TryGet(out L.IStyleLayer layer) ? layer : null;
+            if (hiding.TryGetError(out L.Reason notHiding))
+            {
+                OnceLog.Warning("lattice_hiding", $"Lattice refused StationGod's hiding layer ({LatticeText.Of(notHiding)}): " +
+                                                  "hiding ghosts does not hide Lattice's.");
+            }
+        }
+        else
+        {
+            // Switched while no system was attached (its board was being replaced).
+            ShowBoard(Ghosts.BoardVisible);
         }
 
         Draws = false;

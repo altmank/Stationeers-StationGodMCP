@@ -3,7 +3,7 @@
 Pure parts (log matching, verdict) are tested offline in test_keyguard_check.py; the key sending is ctypes SendInput
 with scan codes (Unity reads them more reliably than virtual keys) and runs only in the guest's interactive session.
 
-StationGod logs through Unity, so its lines are in the game log (Player.log), not BepInEx's LogOutput.log.
+StationGod logs through BepInEx, which writes a player's game's lines to the game log (Player.log) and LogOutput.log.
 Keys come from the mod's defaults (GhostSettings.cs): MenuKey Ctrl+Shift+G, ModeKey Ctrl+G, VisibleKey Ctrl+H.
 """
 import time

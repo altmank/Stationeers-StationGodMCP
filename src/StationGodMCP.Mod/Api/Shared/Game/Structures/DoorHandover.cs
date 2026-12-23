@@ -297,7 +297,7 @@ internal static class DoorHandover
         catch (Exception error)
         {
             // Thing.RenameThing raising the game's rename events on the new door.
-            StationGodMod.LogWarning($"door label handover to {door.ReferenceId} failed: {error}");
+            StationGodMod.LogWarning($"door label handover to {door.PrefabName}#{door.ReferenceId} failed: {error}");
             handover.Add(View(door, "label", DoorHandoverRule.Failed, error.Message));
         }
     }
@@ -326,7 +326,7 @@ internal static class DoorHandover
         catch (Exception error)
         {
             // OnServer.Interact running the door's interaction (power, animation) on a door just built.
-            StationGodMod.LogWarning($"door {how} handover to {door.ReferenceId} failed: {error}");
+            StationGodMod.LogWarning($"door {how} handover to {door.PrefabName}#{door.ReferenceId} failed: {error}");
             handover.Add(View(door, how, DoorHandoverRule.Failed, error.Message));
         }
     }
@@ -341,7 +341,7 @@ internal static class DoorHandover
         catch (Exception error)
         {
             // A getter or setter of the game's (a property read, a board link) failing on this thing.
-            StationGodMod.LogWarning($"door handover at {owner.ReferenceId} ({how}) failed: {error}");
+            StationGodMod.LogWarning($"door handover at {owner.PrefabName}#{owner.ReferenceId} ({how}) failed: {error}");
             handover.Add(View(owner, how, DoorHandoverRule.Failed, error.Message));
         }
     }

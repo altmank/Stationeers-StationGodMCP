@@ -115,7 +115,7 @@ internal static class GatewayMaps
         }
 
         _differences++;
-        StationGodMod.LogWarning($"Gateway {gateway.ReferenceId}'s device map differs: {kept.Count} kept, " +
+        StationGodMod.LogWarning($"Gateway {gateway.PrefabName}#{gateway.ReferenceId}'s device map differs: {kept.Count} kept, " +
                                  $"{now.Count} on its networks now, {same} the same.");
     }
 

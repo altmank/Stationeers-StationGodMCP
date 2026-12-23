@@ -124,13 +124,13 @@ server, gets no answer.
 ## 5. Check it works
 
 - The BepInEx log (`BepInEx\LogOutput.log`) shows
-  `[StationGodMCP] Authoritative MCP bridge listening on \\.\pipe\StationGodMCP` once a hosted save is loaded.
+  `[Info   :StationGod MCP] Authoritative MCP bridge listening on \\.\pipe\StationGodMCP` once a hosted save is loaded.
 - Ask the agent to call `server info`. It answers with `mod_version` and `pipe_name`, and `missing_count` 0 when every
   game member the mod relies on was found.
 - Then `find device`: every device in the world.
 
-**No answer?** Check, in this order: the game hosts and a save is loaded; the log line above is there (lines starting
-`[StationGodMCP]` say what went wrong); the agent lists the server (`claude mcp list`); the sidecar is not inside a mod
+**No answer?** Check, in this order: the game hosts and a save is loaded; the log line above is there (lines marked
+`StationGod MCP` say what went wrong); the agent lists the server (`claude mcp list`); the sidecar is not inside a mod
 folder; the pipe name matches (see *Two games on one machine*).
 
 ## Multiplayer
@@ -180,8 +180,8 @@ Port = 8765
 Secret = replace-with-a-long-random-secret
 ```
 
-Restart the server. Its log shows `Authenticated remote MCP bridge listening on 0.0.0.0:8765 (plain TCP).` Open the
-port in the firewall or router. Each setting can also come from an environment variable, handy for Docker; see
+Restart the server. Its BepInEx log (`BepInEx\LogOutput.log`) shows
+`Authenticated remote MCP bridge listening on 0.0.0.0:8765 (plain TCP).` Open the port in the firewall or router. Each setting can also come from an environment variable, handy for Docker; see
 [configuration.md](configuration.md).
 
 On the agent's machine, start the sidecar with `--host` and `--port`, and put the secret in the environment variable

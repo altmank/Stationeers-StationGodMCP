@@ -58,7 +58,7 @@ internal static class CarriedIgnition
             return null;
         }
 
-        Atmosphere atmosphere = air.SampleGlobalAtmosphere(human.WorldGrid);
+        Atmosphere atmosphere = air.SampleGlobalAtmosphere(human.WorldGrid, allowCrewModules: true);
         if (atmosphere == null)
         {
             return null;

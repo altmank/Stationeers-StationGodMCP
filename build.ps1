@@ -295,15 +295,23 @@ $dll = Join-Path $root 'StationGodMCP.dll'
 if (-not (Test-Path $dll)) { throw "Build produced no DLL at $dll" }
 
 # The built DLL laid out as a game without Lattice lays it out (LatticeFieldsTests): a field, closure or cached lambda
-# typed with Lattice's types logs a TypeLoadException for every reader of the mod's types there.
-Write-Host "Checking $version without Lattice"
+# typed with Lattice's types logs a TypeLoadException for every reader of the mod's types there. And every game member the
+# built DLL names, looked up in this game's Assembly-CSharp.dll (GameCallsTests).
+Write-Host "Checking $version without Lattice, and its game calls"
 $env:SG_MOD_DLL = $dll
+$savedGameAssembly = $env:STATIONGOD_GAME_ASSEMBLY
+$env:STATIONGOD_GAME_ASSEMBLY = Join-Path $GameDir 'rocketstation_Data\Managed\Assembly-CSharp.dll'
 try {
     dotnet test (Join-Path $root 'tests\StationGodMCP.Tests\StationGodMCP.Tests.csproj') --no-build -nologo -v q `
-        --filter 'FullyQualifiedName~LatticeFieldsTests' @srcRev
+        --filter 'FullyQualifiedName~LatticeFieldsTests|FullyQualifiedName~GameCallsTests' @srcRev
 }
-finally { Remove-Item Env:SG_MOD_DLL -ErrorAction SilentlyContinue }
-if ($LASTEXITCODE -ne 0) { throw "The built DLL names Lattice in a type's layout (LatticeFieldsTests); nothing was staged." }
+finally {
+    Remove-Item Env:SG_MOD_DLL -ErrorAction SilentlyContinue
+    $env:STATIONGOD_GAME_ASSEMBLY = $savedGameAssembly
+}
+if ($LASTEXITCODE -ne 0) {
+    throw "The built DLL names Lattice in a type's layout (LatticeFieldsTests) or a member this game lacks (GameCallsTests); nothing was staged."
+}
 
 $staging = Join-Path ([System.IO.Path]::GetTempPath()) ('StationGodMCP-sidecar-' + [guid]::NewGuid().ToString('N'))
 $server = Join-Path $root 'src\StationGodMCP.Server\StationGodMCP.Server.csproj'

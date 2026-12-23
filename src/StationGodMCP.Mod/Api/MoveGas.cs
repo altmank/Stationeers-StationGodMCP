@@ -462,7 +462,7 @@ internal sealed class GasEnd
 
     private static double OutsideKpa(WorldGrid cell)
     {
-        Atmosphere? outside = AtmosphericsController.World?.SampleGlobalAtmosphere(cell);
+        Atmosphere? outside = AtmosphericsController.World?.SampleGlobalAtmosphere(cell, allowCrewModules: true);
         return outside != null ? outside.PressureGassesAndLiquids.ToDouble() : 0.0;
     }
 }

@@ -820,7 +820,7 @@ internal sealed class RemoveWork : BuildWork
         catch (Exception exception)
         {
             // OnServer.MoveToWorld or OnServer.Destroy failing: stop here; what was removed stays removed.
-            StationGodMod.LogWarning($"remove structure of {piece.ReferenceId} failed: {exception}");
+            StationGodMod.LogWarning($"remove structure of {piece.PrefabName}#{piece.ReferenceId} failed: {exception}");
             log.StoppedAt = new BuildStopView(takedown.Index, new ErrorView("remove_failed",
                 $"Removing {piece.PrefabName} {piece.ReferenceId} failed: {exception.Message}"));
         }
