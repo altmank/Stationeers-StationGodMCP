@@ -77,6 +77,19 @@ public sealed class WorldAndThreadHygieneTests
     }
 
     [Fact]
+    public void LeavingAWorldEndsTheRunningJob()
+    {
+        Assert.Contains("HeldTickJobs.ForgetWorld", RegisteredClears());
+        MethodDeclarationSyntax forget = Class("Api/Shared/Game/HeldTickJobs.cs", "HeldTickJobs").Members
+            .OfType<MethodDeclarationSyntax>().Single(method => method.Identifier.Text == "ForgetWorld");
+
+        Assert.Contains(forget.DescendantNodes().OfType<AssignmentExpressionSyntax>(),
+            set => set.Left.ToString() == "_active" && set.Right.IsKind(SyntaxKind.NullLiteralExpression));
+        Assert.Contains(forget.DescendantNodes().OfType<InvocationExpressionSyntax>(),
+            call => call.Expression.ToString() == "ReleaseTick");
+    }
+
+    [Fact]
     public void TheStatePacketCountIsReadAndWrittenAtomically()
     {
         ClassDeclarationSyntax replication = Class("Api/Shared/Game/JobReplication.cs", "JobReplication");

@@ -432,10 +432,18 @@ internal static class HeldTickJobs
     /// <summary>
     /// The world was left (WorldStores): queued runs are dropped (each one's end is told, refused game_not_running) and
     /// finished jobs forgotten, so a poll in the next world answers job_not_found rather than a job of the last one. A
-    /// running job is left to end on its own.
+    /// running job ends here too (told the same way): no step runs in the menu, so it would go on in the next world.
     /// </summary>
     internal static void ForgetWorld()
     {
+        HeldTickJob? running = _active;
+        if (running != null)
+        {
+            _active = null;
+            _activeContext = CallContext.None;
+            ReleaseTick();
+        }
+
         if (Ended != null)
         {
             foreach (KeyValuePair<string, QueuedJob> entry in Waiting.Entries())
@@ -448,6 +456,11 @@ internal static class HeldTickJobs
         Waiting.Clear();
         Finished.Clear();
         Holds.Clear();
+        if (running != null)
+        {
+            Ended?.Invoke(running.Failed(new ErrorView("game_not_running",
+                "The world was left before the job ended; what it had done until then stays in that world.")));
+        }
     }
 
     // The next queued job, once nothing holds the tick; one the world can no longer run is dropped, refused.
