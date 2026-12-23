@@ -415,6 +415,7 @@ public sealed class ProfilingTests
     }
 
     [Fact]
+    [Trait("Needs", "Windows")]
     public void TheCsvNeverWritesOverAFileAndOutlivesALockedOldPart()
     {
         string directory = Path.Combine(Path.GetTempPath(), "sg-profile-" + Guid.NewGuid().ToString("N"));

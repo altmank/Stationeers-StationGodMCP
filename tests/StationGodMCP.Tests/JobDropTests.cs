@@ -121,6 +121,7 @@ public sealed class JobDropTests
     }
 
     [Fact]
+    [Trait("Needs", "Windows")]
     public async Task OnTheWireAWaitingJobIsDroppedAndTheReplyCarriesTheEnvelope()
     {
         using PipeRig rig = Rig(out List<string> dropped);
@@ -140,6 +141,7 @@ public sealed class JobDropTests
     [InlineData("upgrade-1", "job_not_waiting")]
     [InlineData("upgrade-0", "job_not_waiting")]
     [InlineData("upgrade-9", "job_not_found")]
+    [Trait("Needs", "Windows")]
     public async Task OnTheWireARunningEndedOrUnknownJobIsRefused(string jobId, string code)
     {
         using PipeRig rig = Rig(out List<string> dropped);
@@ -156,6 +158,7 @@ public sealed class JobDropTests
     [Theory]
     [InlineData(true)]
     [InlineData(false)]
+    [Trait("Needs", "Windows")]
     public async Task AMissingJobIdIsAnInvalidArgument(bool strict)
     {
         using PipeRig rig = Rig(out List<string> dropped, strict);

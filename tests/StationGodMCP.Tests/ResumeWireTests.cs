@@ -36,6 +36,7 @@ public sealed class ResumeWireTests
     [InlineData("\"dots.are.not.allowed.here\"")]
     [InlineData("12345678901234567890")]
     [InlineData("true")]
+    [Trait("Needs", "Windows")]
     public async Task AMalformedResumeTokenIsRefusedLikeAnyHelloError(string resume)
     {
         using PipeRig rig = Rig();
@@ -60,6 +61,7 @@ public sealed class ResumeWireTests
     }
 
     [Fact]
+    [Trait("Needs", "Windows")]
     public async Task WelcomeListsResumeAndAnswersTheTokenWithNothingResumedTheFirstTime()
     {
         using PipeRig rig = Rig();
@@ -72,6 +74,7 @@ public sealed class ResumeWireTests
     }
 
     [Fact]
+    [Trait("Needs", "Windows")]
     public async Task AWalkGoesOnAfterTheSocketDropsAndTheTokenComesBackWithinTheWindow()
     {
         using PipeRig rig = Rig();
@@ -95,6 +98,7 @@ public sealed class ResumeWireTests
     }
 
     [Fact]
+    [Trait("Needs", "Windows")]
     public async Task AfterTheWindowTheWalkAnswersCursorExpiredWithItsPosition()
     {
         using PipeRig rig = Rig();
@@ -117,6 +121,7 @@ public sealed class ResumeWireTests
     }
 
     [Fact]
+    [Trait("Needs", "Windows")]
     public async Task WithoutATokenAClosedConnectionsWalksEndAsBefore()
     {
         using PipeRig rig = Rig();
@@ -131,6 +136,7 @@ public sealed class ResumeWireTests
     }
 
     [Fact]
+    [Trait("Needs", "Windows")]
     public async Task WithTheWindowAtZeroATokenIsAnsweredButNothingIsHeld()
     {
         using PipeRig rig = Rig(windowMs: 0);
@@ -149,6 +155,7 @@ public sealed class ResumeWireTests
     }
 
     [Fact]
+    [Trait("Needs", "Windows")]
     public async Task EndedStreamsStayEndedAfterAResume()
     {
         using PipeRig rig = Rig();
@@ -168,6 +175,7 @@ public sealed class ResumeWireTests
     }
 
     [Fact]
+    [Trait("Needs", "Windows")]
     public async Task AByeEndsTheTokensStateAtOnce()
     {
         using PipeRig rig = Rig();
@@ -186,6 +194,7 @@ public sealed class ResumeWireTests
     }
 
     [Fact]
+    [Trait("Needs", "Windows")]
     public async Task AWorldChangeEndsEveryHeldTokenAtOnce()
     {
         using PipeRig rig = Rig();
@@ -204,6 +213,7 @@ public sealed class ResumeWireTests
     }
 
     [Fact]
+    [Trait("Needs", "Windows")]
     public async Task ASecondConnectionWithALiveTokenTakesItOverAndTheFirstIsToldWhy()
     {
         using PipeRig rig = Rig();
@@ -225,6 +235,7 @@ public sealed class ResumeWireTests
     }
 
     [Fact]
+    [Trait("Needs", "Windows")]
     public async Task TheConnectionsOwnerIsTheTokensKeyNotItsClientId()
     {
         using PipeRig rig = Rig();

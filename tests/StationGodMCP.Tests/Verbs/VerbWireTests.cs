@@ -54,6 +54,7 @@ public sealed class VerbWireTests
     private static string Message(JObject reply) => (string)reply["error"]!["message"]!;
 
     [Fact]
+    [Trait("Needs", "Windows")]
     public async Task AVerbCallRunsItsHandlerAndAnswersTheRows()
     {
         using PipeRig rig = Rig();
@@ -74,6 +75,7 @@ public sealed class VerbWireTests
     }
 
     [Fact]
+    [Trait("Needs", "Windows")]
     public async Task OneIdAnswersTheSingleShapeAndItsErrorIsTheRefusal()
     {
         using PipeRig rig = Rig();
@@ -90,6 +92,7 @@ public sealed class VerbWireTests
     }
 
     [Fact]
+    [Trait("Needs", "Windows")]
     public async Task TheCallsShapeShapesTheHandlersReply()
     {
         using PipeRig rig = Rig();
@@ -104,6 +107,7 @@ public sealed class VerbWireTests
     }
 
     [Fact]
+    [Trait("Needs", "Windows")]
     public async Task AValueAKindCannotUseIsRefusedBeforeTheHandlerRuns()
     {
         using PipeRig rig = Rig();
@@ -116,6 +120,7 @@ public sealed class VerbWireTests
     }
 
     [Fact]
+    [Trait("Needs", "Windows")]
     public async Task OnALenientConnectionTheMainThreadChecksTheOptions()
     {
         using PipeRig rig = Rig(strict: false);
@@ -129,6 +134,7 @@ public sealed class VerbWireTests
     }
 
     [Fact]
+    [Trait("Needs", "Windows")]
     public async Task AnUnknownWhatIsAnOptionProblemNamingTheNearest()
     {
         using PipeRig rig = Rig();
@@ -142,6 +148,7 @@ public sealed class VerbWireTests
     }
 
     [Fact]
+    [Trait("Needs", "Windows")]
     public async Task AWhatWithNoHandlerIsAnUnknownMethod()
     {
         using PipeRig rig = Rig();
@@ -155,6 +162,7 @@ public sealed class VerbWireTests
     }
 
     [Fact]
+    [Trait("Needs", "Windows")]
     public async Task AVerbWithNoHandlerIsAnUnknownMethodWhateverItsOptions()
     {
         using PipeRig rig = Rig();
@@ -176,6 +184,7 @@ public sealed class VerbWireTests
     [InlineData("mod_info")]
     [InlineData("run_script")]
     [InlineData("nonsense")]
+    [Trait("Needs", "Windows")]
     public async Task APerToolMethodIsRefusedListingTheVerbs(string method)
     {
         using PipeRig rig = Rig(TestVerbs.Every);
@@ -192,6 +201,7 @@ public sealed class VerbWireTests
     }
 
     [Fact]
+    [Trait("Needs", "Windows")]
     public async Task TheProtocolMethodsGoOn()
     {
         using PipeRig rig = Rig();

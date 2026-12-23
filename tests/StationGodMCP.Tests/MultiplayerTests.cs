@@ -179,6 +179,7 @@ public sealed class MultiplayerTests
     }
 
     [Fact]
+    [Trait("Needs", "Windows")]
     public async Task AVerbCallsAsPlayerReachesTheMainThreadInItsContext()
     {
         string? seen = "unset";

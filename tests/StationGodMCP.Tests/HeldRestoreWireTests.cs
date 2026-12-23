@@ -51,6 +51,7 @@ public sealed class HeldRestoreWireTests
     }
 
     [Fact]
+    [Trait("Needs", "Windows")]
     public async Task AClientKilledMidHoldHasItsRestoreAppliedWhenTheWindowPasses()
     {
         using PipeRig rig = Rig();
@@ -73,6 +74,7 @@ public sealed class HeldRestoreWireTests
     }
 
     [Fact]
+    [Trait("Needs", "Windows")]
     public async Task TheNextWelcomeOnTheTokenReportsWhatWasAppliedOnce()
     {
         using PipeRig rig = Rig();
@@ -103,6 +105,7 @@ public sealed class HeldRestoreWireTests
     }
 
     [Fact]
+    [Trait("Needs", "Windows")]
     public async Task AByeClearsTheRestoresAndNothingApplies()
     {
         using PipeRig rig = Rig();
@@ -123,6 +126,7 @@ public sealed class HeldRestoreWireTests
     }
 
     [Fact]
+    [Trait("Needs", "Windows")]
     public async Task AByeWithoutATokenClearsTheRestoresAndNothingApplies()
     {
         using PipeRig rig = Rig();
@@ -142,6 +146,7 @@ public sealed class HeldRestoreWireTests
     }
 
     [Fact]
+    [Trait("Needs", "Windows")]
     public async Task StreamEndClearsTheStreamsRestoresAndNothingAppliesAfterAKill()
     {
         using PipeRig rig = Rig();
@@ -162,6 +167,7 @@ public sealed class HeldRestoreWireTests
     }
 
     [Fact]
+    [Trait("Needs", "Windows")]
     public async Task ADeviceAnotherWriterChangedIsSkippedAndReported()
     {
         using PipeRig rig = Rig();
@@ -186,6 +192,7 @@ public sealed class HeldRestoreWireTests
     }
 
     [Fact]
+    [Trait("Needs", "Windows")]
     public async Task AWriteByTheStreamAfterRegisteringIsTheValueTheCheckExpects()
     {
         using PipeRig rig = Rig();
@@ -202,6 +209,7 @@ public sealed class HeldRestoreWireTests
     }
 
     [Fact]
+    [Trait("Needs", "Windows")]
     public async Task AWriteByAnotherStreamOfTheSameClientCountsAsAnotherWriter()
     {
         using PipeRig rig = Rig();
@@ -218,6 +226,7 @@ public sealed class HeldRestoreWireTests
     }
 
     [Fact]
+    [Trait("Needs", "Windows")]
     public async Task AWorldReloadDropsTheRestoresAndTheNextWelcomeCountsThem()
     {
         using PipeRig rig = Rig();
@@ -245,6 +254,7 @@ public sealed class HeldRestoreWireTests
     }
 
     [Fact]
+    [Trait("Needs", "Windows")]
     public async Task ARestoreFromAnotherWorldIsDroppedWhenItWouldApply()
     {
         using PipeRig rig = Rig();
@@ -261,6 +271,7 @@ public sealed class HeldRestoreWireTests
     }
 
     [Fact]
+    [Trait("Needs", "Windows")]
     public async Task SessionEndAppliesAtOnceAndTheConnectionStaysOpen()
     {
         using PipeRig rig = Rig();
@@ -281,6 +292,7 @@ public sealed class HeldRestoreWireTests
     }
 
     [Fact]
+    [Trait("Needs", "Windows")]
     public async Task SessionEndCancelsTheUnstartedCallsSoNoneWritesAfterTheRestore()
     {
         using PipeRig rig = Rig(mainThread: false);
@@ -312,6 +324,7 @@ public sealed class HeldRestoreWireTests
     }
 
     [Fact]
+    [Trait("Needs", "Windows")]
     public async Task AConnectionWithoutATokenThatClosesWithoutByeHasItsRestoresApplied()
     {
         using PipeRig rig = Rig();
@@ -326,6 +339,7 @@ public sealed class HeldRestoreWireTests
     }
 
     [Fact]
+    [Trait("Needs", "Windows")]
     public async Task ATokenResumedWithinTheWindowKeepsItsRestores()
     {
         using PipeRig rig = Rig();
@@ -347,6 +361,7 @@ public sealed class HeldRestoreWireTests
     }
 
     [Fact]
+    [Trait("Needs", "Windows")]
     public async Task SettingTheSameDeviceAndLogicTypeAgainReplacesItsEntry()
     {
         using PipeRig rig = Rig();
@@ -359,6 +374,7 @@ public sealed class HeldRestoreWireTests
     }
 
     [Fact]
+    [Trait("Needs", "Windows")]
     public async Task ClearRemovesOneEntryAndClearAllEveryOneBeforeTheSets()
     {
         using PipeRig rig = Rig();
@@ -381,6 +397,7 @@ public sealed class HeldRestoreWireTests
     }
 
     [Fact]
+    [Trait("Needs", "Windows")]
     public async Task AnEntryNamingNoHoldableDeviceRefusesTheWholeChange()
     {
         using PipeRig rig = Rig();
@@ -394,6 +411,7 @@ public sealed class HeldRestoreWireTests
     }
 
     [Fact]
+    [Trait("Needs", "Windows")]
     public async Task TheRestoresAreTheirStreamsAndAnotherStreamListsNone()
     {
         using PipeRig rig = Rig();
@@ -404,6 +422,7 @@ public sealed class HeldRestoreWireTests
     }
 
     [Fact]
+    [Trait("Needs", "Windows")]
     public async Task SessionEndTakesNoKeysButType()
     {
         using PipeRig rig = Rig();
@@ -416,6 +435,7 @@ public sealed class HeldRestoreWireTests
     }
 
     [Fact]
+    [Trait("Needs", "Windows")]
     public async Task SessionEndWithNothingHeldChangesNothingAndHasNoReply()
     {
         using PipeRig rig = Rig();
@@ -431,6 +451,7 @@ public sealed class HeldRestoreWireTests
     // ---- nothing runs after session_end ----
 
     [Fact]
+    [Trait("Needs", "Windows")]
     public async Task ALoopWritingTheHeldTargetAfterSessionEndIsRefusedAndTheRestoreIsTheLastWrite()
     {
         using PipeRig rig = Rig();
@@ -451,6 +472,7 @@ public sealed class HeldRestoreWireTests
     }
 
     [Fact]
+    [Trait("Needs", "Windows")]
     public async Task EveryCallAfterSessionEndIsRefusedOnEveryStreamForTheConnectionsLife()
     {
         using PipeRig rig = Rig();
@@ -471,6 +493,7 @@ public sealed class HeldRestoreWireTests
     }
 
     [Fact]
+    [Trait("Needs", "Windows")]
     public async Task AnotherOwnerIsUnaffectedBySessionEnd()
     {
         using PipeRig rig = Rig();
@@ -492,6 +515,7 @@ public sealed class HeldRestoreWireTests
     }
 
     [Fact]
+    [Trait("Needs", "Windows")]
     public async Task ATokenPresentedAfterSessionEndStartsFreshAndItsWelcomeReportsTheRestores()
     {
         using PipeRig rig = Rig();
@@ -514,6 +538,7 @@ public sealed class HeldRestoreWireTests
     }
 
     [Fact]
+    [Trait("Needs", "Windows")]
     public async Task ATokenTakenOverAfterSessionEndStartsFreshAndTheOldConnectionIsToldWhy()
     {
         using PipeRig rig = Rig();
@@ -532,6 +557,7 @@ public sealed class HeldRestoreWireTests
     // ---- the write rules on an opening restore ----
 
     [Fact]
+    [Trait("Needs", "Windows")]
     public async Task AHeldVentClosedWhileOxidiserEntersItsNetworkIsNotReopenedAtSessionEnd()
     {
         using PipeRig rig = Rig();
@@ -560,6 +586,7 @@ public sealed class HeldRestoreWireTests
     }
 
     [Fact]
+    [Trait("Needs", "Windows")]
     public async Task AHeldVentOnACleanNetworkIsReopenedAtSessionEnd()
     {
         using PipeRig rig = Rig();
@@ -576,6 +603,7 @@ public sealed class HeldRestoreWireTests
     }
 
     [Fact]
+    [Trait("Needs", "Windows")]
     public async Task AClosingRestoreRunsNoLint()
     {
         using PipeRig rig = Rig();
@@ -594,6 +622,7 @@ public sealed class HeldRestoreWireTests
     }
 
     [Fact]
+    [Trait("Needs", "Windows")]
     public async Task AnOpeningRestoreWhoseLintCannotRunIsSkipped()
     {
         using PipeRig rig = Rig();
@@ -615,6 +644,7 @@ public sealed class HeldRestoreWireTests
     }
 
     [Fact]
+    [Trait("Needs", "Windows")]
     public async Task AWarningOnAnOpeningRestoreDoesNotSkipItAndIsListedOnTheAppliedEntry()
     {
         using PipeRig rig = Rig();
@@ -637,6 +667,7 @@ public sealed class HeldRestoreWireTests
     }
 
     [Fact]
+    [Trait("Needs", "Windows")]
     public async Task AnAppliedRestoreWithoutWarningsLeavesThemOut()
     {
         using PipeRig rig = Rig();

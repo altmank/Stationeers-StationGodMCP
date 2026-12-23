@@ -293,6 +293,7 @@ public sealed class StreamCostsTests
     // ---- stream_costs on the wire ----
 
     [Fact]
+    [Trait("Needs", "Windows")]
     public async Task StreamCostsAnswersTheCallersStreamsWithTheirWholeCallTimeAndFramesPastTheFourMsBudget()
     {
         // The main thread runs on a fake clock that only a call's hold moves: a held call spends exactly its 5 ms, past
@@ -327,6 +328,7 @@ public sealed class StreamCostsTests
     }
 
     [Fact]
+    [Trait("Needs", "Windows")]
     public async Task AskedStreamsComeInTheOrderAskedAndAnEndedStreamReadsZero()
     {
         using PipeRig rig = Loose();
@@ -350,6 +352,7 @@ public sealed class StreamCostsTests
     [InlineData("""{"streams":["3"]}""")]
     [InlineData("""{"streams":3}""")]
     [InlineData("""{"stream":3}""")]
+    [Trait("Needs", "Windows")]
     public async Task BadArgumentsAreRefused(string parameters)
     {
         using PipeRig rig = Loose();
@@ -361,6 +364,7 @@ public sealed class StreamCostsTests
     }
 
     [Fact]
+    [Trait("Needs", "Windows")]
     public async Task TheCountsSurviveAResume()
     {
         using PipeRig rig = new PipeRig(settings: new ProtocolSettings(32, strictArguments: false),

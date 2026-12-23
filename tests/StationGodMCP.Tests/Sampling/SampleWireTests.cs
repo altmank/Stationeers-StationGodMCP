@@ -25,6 +25,7 @@ namespace StationGodMCP.Tests.Sampling;
 /// call; a closed connection drops its run; its stream's end answers it cancelled; and it waits in the queue for its
 /// deadline plus the seconds it runs (x-cost duration).
 /// </summary>
+[Trait("Needs", "Windows")]
 public sealed class SampleWireTests
 {
     private readonly ToggleReader _logic = new ToggleReader();

@@ -24,6 +24,7 @@ namespace StationGodMCP.Tests;
 public sealed class StreamWireTests
 {
     [Fact]
+    [Trait("Needs", "Windows")]
     public async Task WelcomeListsStreamsAndTheInFlightLimits()
     {
         using PipeRig rig = new PipeRig();
@@ -40,6 +41,7 @@ public sealed class StreamWireTests
     [InlineData(3L)]
     [InlineData(0L)]
     [InlineData(9007199254740992L)]
+    [Trait("Needs", "Windows")]
     public async Task ACallOnAStreamRunsInThatStreamsContext(long stream)
     {
         using PipeRig rig = Loose();
@@ -64,6 +66,7 @@ public sealed class StreamWireTests
     [InlineData("9007199254740993")]
     [InlineData("true")]
     [InlineData("[]")]
+    [Trait("Needs", "Windows")]
     public async Task AnInvalidStreamIsRefusedAndTheConnectionStays(string stream)
     {
         using PipeRig rig = Loose();
@@ -79,6 +82,7 @@ public sealed class StreamWireTests
     }
 
     [Fact]
+    [Trait("Needs", "Windows")]
     public async Task EndingAStreamCancelsItsUnstartedCallsAndNoOthers()
     {
         using PipeRig rig = new PipeRig(mainThread: false, settings: new ProtocolSettings(32, strictArguments: false));
@@ -114,6 +118,7 @@ public sealed class StreamWireTests
     }
 
     [Fact]
+    [Trait("Needs", "Windows")]
     public async Task ACallOnAnEndedStreamIsRefusedAndEndingItAgainDoesNothing()
     {
         using PipeRig rig = Loose();
@@ -133,6 +138,7 @@ public sealed class StreamWireTests
     }
 
     [Fact]
+    [Trait("Needs", "Windows")]
     public async Task AStreamThatWasNeverUsedCanBeEndedAndIsRefusedAfter()
     {
         using PipeRig rig = Loose();
@@ -151,6 +157,7 @@ public sealed class StreamWireTests
     [InlineData("""{"type":"stream_end","stream":2.5}""")]
     [InlineData("""{"type":"stream_end","stream":9007199254740993}""")]
     [InlineData("""{"type":"stream_end"}""")]
+    [Trait("Needs", "Windows")]
     public async Task EndingStreamZeroOrNoValidStreamIsRefusedWithANullIdAndTheConnectionStays(string line)
     {
         using PipeRig rig = Loose();
@@ -166,6 +173,7 @@ public sealed class StreamWireTests
     }
 
     [Fact]
+    [Trait("Needs", "Windows")]
     public async Task AStreamEndWithAnUnknownKeyIsAProtocolError()
     {
         using PipeRig rig = Loose();
@@ -177,6 +185,7 @@ public sealed class StreamWireTests
     }
 
     [Fact]
+    [Trait("Needs", "Windows")]
     public async Task EachStreamHoldsSixteenCallsInFlightAndTheConnection256()
     {
         // No call may reach its deadline however long a busy machine takes to send them all.
@@ -220,6 +229,7 @@ public sealed class StreamWireTests
     }
 
     [Fact]
+    [Trait("Needs", "Windows")]
     public async Task ASlowClientEndsEveryStreamThroughTheStreamPathBeforeItCloses()
     {
         using PipeRig rig = new PipeRig(settings: new ProtocolSettings(32, slowClientMilliseconds: 1000, strictArguments: false));

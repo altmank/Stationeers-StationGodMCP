@@ -16,6 +16,7 @@ public sealed class SaveFolderRuleTests
     [InlineData(Saves + @"\Venus_2\QuickSave\q.save", Saves + @"\Venus_2")]
     [InlineData(Saves + @"\Venus_2\manualsave\m.save", Saves + @"\Venus_2")]
     [InlineData(Saves + @"\Venus_2\Backup\b.save", Saves + @"\Venus_2")]
+    [Trait("Needs", "Windows")]
     public void TheStationFolderIsTheSavesFolderOrTheParentOfASaveSubfolder(string save, string folder)
     {
         Assert.Equal(folder, SaveFolderRule.StationFolderOf(save));

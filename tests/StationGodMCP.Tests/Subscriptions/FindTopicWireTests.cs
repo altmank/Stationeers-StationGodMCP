@@ -19,6 +19,7 @@ namespace StationGodMCP.Tests.Subscriptions;
 /// evaluation and carries the whole list; a later evaluation sends each subscriber a find_update with only what changed,
 /// and none when nothing did; a second connection joins the query without evaluating it again.
 /// </summary>
+[Trait("Needs", "Windows")]
 public sealed class FindTopicWireTests
 {
     private readonly WireFinds _finds = new WireFinds();

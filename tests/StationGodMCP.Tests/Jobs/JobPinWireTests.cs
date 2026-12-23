@@ -33,6 +33,7 @@ public sealed class JobPinWireTests
     private readonly FakeClock _clock = new FakeClock();
 
     [Fact]
+    [Trait("Needs", "Windows")]
     public async Task WelcomeListsTheReleaseFeature()
     {
         using PipeRig rig = Rig();
@@ -42,6 +43,7 @@ public sealed class JobPinWireTests
     }
 
     [Fact]
+    [Trait("Needs", "Windows")]
     public async Task AJobIsPinnedToTheStreamOfTheCallThatStartedIt()
     {
         using PipeRig rig = Rig();
@@ -55,6 +57,7 @@ public sealed class JobPinWireTests
     }
 
     [Fact]
+    [Trait("Needs", "Windows")]
     public async Task StreamEndKeepsThePinsAndAReleaseOfTheEndedStreamDropsThemWithNoReply()
     {
         using PipeRig rig = Rig();
@@ -77,6 +80,7 @@ public sealed class JobPinWireTests
     }
 
     [Fact]
+    [Trait("Needs", "Windows")]
     public async Task StreamZeroCanBeReleased()
     {
         using PipeRig rig = Rig();
@@ -90,6 +94,7 @@ public sealed class JobPinWireTests
     }
 
     [Fact]
+    [Trait("Needs", "Windows")]
     public async Task AReleaseFromAnotherConnectionLeavesThePinsAlone()
     {
         using PipeRig rig = Rig();
@@ -109,6 +114,7 @@ public sealed class JobPinWireTests
     [InlineData("""{"type":"release","stream":2.5}""")]
     [InlineData("""{"type":"release","stream":9007199254740993}""")]
     [InlineData("""{"type":"release"}""")]
+    [Trait("Needs", "Windows")]
     public async Task AReleaseWithoutAValidStreamIsRefusedWithANullIdAndTheConnectionStays(string line)
     {
         using PipeRig rig = Rig();
@@ -124,6 +130,7 @@ public sealed class JobPinWireTests
     }
 
     [Fact]
+    [Trait("Needs", "Windows")]
     public async Task AReleaseWithAnUnknownKeyIsAProtocolError()
     {
         using PipeRig rig = Rig();
@@ -135,6 +142,7 @@ public sealed class JobPinWireTests
     }
 
     [Fact]
+    [Trait("Needs", "Windows")]
     public async Task ATokenlessConnectionsCloseReleasesItsPins()
     {
         using PipeRig rig = Rig();
@@ -148,6 +156,7 @@ public sealed class JobPinWireTests
     }
 
     [Fact]
+    [Trait("Needs", "Windows")]
     public async Task SessionEndReleasesTheOwnersPins()
     {
         using PipeRig rig = Rig();
@@ -160,6 +169,7 @@ public sealed class JobPinWireTests
     }
 
     [Fact]
+    [Trait("Needs", "Windows")]
     public async Task AResumeTokensPinsSurviveTheBreakAndTheResumeAndGoWhenTheWindowPasses()
     {
         using PipeRig rig = Rig();

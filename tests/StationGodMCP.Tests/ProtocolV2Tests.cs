@@ -38,6 +38,7 @@ public sealed class ProtocolV2Tests
     [InlineData("""{"type":"cancel","id":"1"}""")]
     [InlineData("""{"type":"bye"}""")]
     [InlineData("""{"type":"call","id":"1","id":"2","method":"read","params":{"what":"clock"}}""")]
+    [Trait("Needs", "Windows")]
     public async Task AnythingButHelloFirstIsAProtocolErrorAndClosesTheConnection(string line)
     {
         using PipeRig rig = new PipeRig();
@@ -54,6 +55,7 @@ public sealed class ProtocolV2Tests
     }
 
     [Fact]
+    [Trait("Needs", "Windows")]
     public async Task BlankLinesBeforeHelloAreIgnored()
     {
         using PipeRig rig = new PipeRig();
@@ -65,6 +67,7 @@ public sealed class ProtocolV2Tests
     }
 
     [Fact]
+    [Trait("Needs", "Windows")]
     public async Task WelcomeSaysWhoTheClientIsWhichServerAndTheLimits()
     {
         ServerFacts.Current = new ServerFacts("9.9.9", "TestPipe", true, new WorldFacts("0123456789abcdef", "save1", 3), "Running");
@@ -96,6 +99,7 @@ public sealed class ProtocolV2Tests
     }
 
     [Fact]
+    [Trait("Needs", "Windows")]
     public async Task ACallIsAnsweredByIdWithTheReplyEnvelope()
     {
         using PipeRig rig = Loose();
@@ -111,6 +115,7 @@ public sealed class ProtocolV2Tests
     }
 
     [Fact]
+    [Trait("Needs", "Windows")]
     public async Task ACallRunsInTheContextOfItsConnectionAndStreamZero()
     {
         using PipeRig rig = Loose();
@@ -128,6 +133,7 @@ public sealed class ProtocolV2Tests
     }
 
     [Fact]
+    [Trait("Needs", "Windows")]
     public async Task SixteenCallsMayBeInFlightAndTheSeventeenthIsRefusedAtOnce()
     {
         using PipeRig rig = new PipeRig(mainThread: false);
@@ -154,6 +160,7 @@ public sealed class ProtocolV2Tests
     }
 
     [Fact]
+    [Trait("Needs", "Windows")]
     public async Task AnIdInFlightCannotBeUsedAgainButOneAnsweredCan()
     {
         using PipeRig rig = new PipeRig(mainThread: false);
@@ -304,6 +311,7 @@ public sealed class ProtocolV2Tests
     }
 
     [Fact]
+    [Trait("Needs", "Windows")]
     public async Task AReadSentAfterAWriteRunsAfterIt()
     {
         using PipeRig rig = new PipeRig(mainThread: false);
@@ -321,6 +329,7 @@ public sealed class ProtocolV2Tests
     }
 
     [Fact]
+    [Trait("Needs", "Windows")]
     public async Task CancelDropsACallNotStartedAndNothingElse()
     {
         using PipeRig rig = Loose(mainThread: false);
@@ -362,6 +371,7 @@ public sealed class ProtocolV2Tests
     }
 
     [Fact]
+    [Trait("Needs", "Windows")]
     public async Task ACallNotStartedByItsDeadlineIsGameTimeout()
     {
         Scheduling.FakeClock clock = new Scheduling.FakeClock();
@@ -385,6 +395,7 @@ public sealed class ProtocolV2Tests
     [Theory]
     [InlineData("""{"type":"call","id":"x","method":"read","params":{"what":"clock"},"deadline_ms":50}""")]
     [InlineData("""{"type":"call","id":"x","method":"read","params":[1]}""")]
+    [Trait("Needs", "Windows")]
     public async Task ABadCallIsRefusedAndTheConnectionStays(string line)
     {
         using PipeRig rig = new PipeRig();
@@ -396,6 +407,7 @@ public sealed class ProtocolV2Tests
     }
 
     [Fact]
+    [Trait("Needs", "Windows")]
     public async Task LinesMayEndInCarriageReturnLineFeedAndBlankLinesAreIgnored()
     {
         using PipeRig rig = new PipeRig();
@@ -406,6 +418,7 @@ public sealed class ProtocolV2Tests
     }
 
     [Fact]
+    [Trait("Needs", "Windows")]
     public async Task ALineOverTheLimitIsRefusedAndClosesTheConnection()
     {
         using PipeRig rig = new PipeRig();
@@ -440,6 +453,7 @@ public sealed class ProtocolV2Tests
     [InlineData("""{"type":"auth","client":"x","proof":"00"}""")]
     [InlineData("not json")]
     [InlineData("[1,2]")]
+    [Trait("Needs", "Windows")]
     public async Task AMessageTheProtocolDoesNotAllowClosesTheConnection(string line)
     {
         using PipeRig rig = new PipeRig();
@@ -456,6 +470,7 @@ public sealed class ProtocolV2Tests
     }
 
     [Fact]
+    [Trait("Needs", "Windows")]
     public async Task NoCommonVersionIsRefused()
     {
         using PipeRig rig = new PipeRig();
@@ -469,6 +484,7 @@ public sealed class ProtocolV2Tests
     }
 
     [Fact]
+    [Trait("Needs", "Windows")]
     public async Task TheCatalogueMethodAnswersTheCatalogue()
     {
         using PipeRig rig = new PipeRig();
@@ -493,6 +509,7 @@ public sealed class ProtocolV2Tests
     }
 
     [Fact]
+    [Trait("Needs", "Windows")]
     public async Task EveryVersionTwoConnectionHearsOfANewWorld()
     {
         using PipeRig rig = new PipeRig();
@@ -508,6 +525,7 @@ public sealed class ProtocolV2Tests
     }
 
     [Fact]
+    [Trait("Needs", "Windows")]
     public async Task ShuttingDownAnswersWaitingCallsAndSaysGoodbye()
     {
         using PipeRig rig = new PipeRig(mainThread: false);
@@ -526,6 +544,7 @@ public sealed class ProtocolV2Tests
     }
 
     [Fact]
+    [Trait("Needs", "Windows")]
     public async Task ASilentConnectionGetsAPing()
     {
         using PipeRig rig = new PipeRig(settings: new ProtocolSettings(32, pingAfterMilliseconds: 300));
@@ -539,6 +558,7 @@ public sealed class ProtocolV2Tests
     }
 
     [Fact]
+    [Trait("Needs", "Windows")]
     public async Task AReplyOfSixteenMegabytesReachesAReadingClient()
     {
         using PipeRig rig = Loose();
@@ -550,6 +570,7 @@ public sealed class ProtocolV2Tests
     }
 
     [Fact]
+    [Trait("Needs", "Windows")]
     public async Task AClientThatReadsNothingIsClosedAsSlow()
     {
         using PipeRig rig = new PipeRig(settings: new ProtocolSettings(32, slowClientMilliseconds: 1000, strictArguments: false));

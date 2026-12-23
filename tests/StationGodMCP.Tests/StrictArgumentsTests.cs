@@ -22,6 +22,7 @@ namespace StationGodMCP.Tests;
 public sealed class StrictArgumentsTests
 {
     [Fact]
+    [Trait("Needs", "Windows")]
     public async Task EveryOptionProblemIsRefusedAtOnceAndNothingRuns()
     {
         using PipeRig rig = new PipeRig();
@@ -41,6 +42,7 @@ public sealed class StrictArgumentsTests
     }
 
     [Fact]
+    [Trait("Needs", "Windows")]
     public async Task ARangeProblemNamesItsPathAndTheRange()
     {
         using PipeRig rig = new PipeRig();
@@ -55,6 +57,7 @@ public sealed class StrictArgumentsTests
     }
 
     [Fact]
+    [Trait("Needs", "Windows")]
     public async Task AListEntrysProblemNamesItsPath()
     {
         using PipeRig rig = new PipeRig();
@@ -75,6 +78,7 @@ public sealed class StrictArgumentsTests
     [InlineData("""{"fields":["x"],"colour":"red"}""")]
     [InlineData("""{"limit":{"things":-1}}""")]
     [InlineData("""{"max_bytes":10}""")]
+    [Trait("Needs", "Windows")]
     public async Task AShapeVersionTwoCannotUseIsInvalidShape(string shape)
     {
         using PipeRig rig = new PipeRig();
@@ -89,6 +93,7 @@ public sealed class StrictArgumentsTests
     }
 
     [Fact]
+    [Trait("Needs", "Windows")]
     public async Task MoreThan256SelectorsIsInvalidShape()
     {
         using PipeRig rig = new PipeRig();
@@ -104,6 +109,7 @@ public sealed class StrictArgumentsTests
     }
 
     [Fact]
+    [Trait("Needs", "Windows")]
     public async Task AGoodShapeReachesTheMainThread()
     {
         using PipeRig rig = new PipeRig();
@@ -117,6 +123,7 @@ public sealed class StrictArgumentsTests
     }
 
     [Fact]
+    [Trait("Needs", "Windows")]
     public async Task FieldsOmitAndListLimitsGivenAsOptionsAreTheCallsShape()
     {
         using PipeRig rig = new PipeRig();
@@ -138,6 +145,7 @@ public sealed class StrictArgumentsTests
     [Theory]
     [InlineData(true)]
     [InlineData(false)]
+    [Trait("Needs", "Windows")]
     public async Task AWhatsDefaultListCapsAreTheShapesLimitsTheCallDoesNotSet(bool strict)
     {
         // review D, R-D-2: find food cuts food, drinks and packages at 3 and not_counted at 5 (x-default-limits)
@@ -173,6 +181,7 @@ public sealed class StrictArgumentsTests
     }
 
     [Fact]
+    [Trait("Needs", "Windows")]
     public async Task OnAStrictConnectionAProblemIsRefusedOnceAndTheMainThreadDoesNotLookAgain()
     {
         using PipeRig rig = new PipeRig();
@@ -194,6 +203,7 @@ public sealed class StrictArgumentsTests
     }
 
     [Fact]
+    [Trait("Needs", "Windows")]
     public async Task OnALenientConnectionTheMainThreadStillRefusesAProblem()
     {
         using PipeRig rig = new PipeRig(settings: new ProtocolSettings(32, strictArguments: false));

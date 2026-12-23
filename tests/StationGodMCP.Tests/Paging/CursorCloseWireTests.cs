@@ -21,6 +21,7 @@ namespace StationGodMCP.Tests.Paging;
 public sealed class CursorCloseWireTests
 {
     [Fact]
+    [Trait("Needs", "Windows")]
     public async Task WelcomeListsTheCursorsFeature()
     {
         using PipeRig rig = Loose();
@@ -30,6 +31,7 @@ public sealed class CursorCloseWireTests
     }
 
     [Fact]
+    [Trait("Needs", "Windows")]
     public async Task ACursorCloseHasNoReplyAndReachesTheMainThreadWithItsConnection()
     {
         using PipeRig rig = Loose();
@@ -47,6 +49,7 @@ public sealed class CursorCloseWireTests
     [InlineData("""{"type":"cursor_close"}""")]
     [InlineData("""{"type":"cursor_close","cursor_id":12}""")]
     [InlineData("""{"type":"cursor_close","cursor_id":"k1","stream":1}""")]
+    [Trait("Needs", "Windows")]
     public async Task ACursorCloseWithoutAStringIdOrWithAnotherKeyIsAProtocolError(string line)
     {
         using PipeRig rig = Loose();

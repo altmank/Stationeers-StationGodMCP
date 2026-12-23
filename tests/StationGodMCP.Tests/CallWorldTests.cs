@@ -27,6 +27,7 @@ public sealed class CallWorldTests
     private volatile WorldFacts _world = WorldA;
 
     [Fact]
+    [Trait("Needs", "Windows")]
     public async Task ACallQueuedAcrossAWorldLoadWithTheOldIdIsRefusedUnrun()
     {
         using PipeRig rig = Rig();
@@ -57,6 +58,7 @@ public sealed class CallWorldTests
     }
 
     [Fact]
+    [Trait("Needs", "Windows")]
     public async Task ACallWithTheCurrentIdRuns()
     {
         using PipeRig rig = Rig();
@@ -70,6 +72,7 @@ public sealed class CallWorldTests
     }
 
     [Fact]
+    [Trait("Needs", "Windows")]
     public async Task ACallWithoutAWorldRunsWhateverTheWorld()
     {
         using PipeRig rig = Rig();
@@ -84,6 +87,7 @@ public sealed class CallWorldTests
     }
 
     [Fact]
+    [Trait("Needs", "Windows")]
     public async Task WhileNoWorldRunsACallNamingOneIsRefused()
     {
         using PipeRig rig = Rig();
@@ -104,6 +108,7 @@ public sealed class CallWorldTests
     [InlineData("true")]
     [InlineData("{\"id\":\"aaaaaaaaaaaaaaaa\"}")]
     [InlineData("\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"")]
+    [Trait("Needs", "Windows")]
     public async Task AMalformedWorldIsRefusedAtTheReaderAndNothingIsQueued(string world)
     {
         using PipeRig rig = Rig();

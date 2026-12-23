@@ -34,6 +34,7 @@ public sealed class ResumeSubscriptionTests
     private double _gameTimeS;
 
     [Fact]
+    [Trait("Needs", "Windows")]
     public async Task AHeldSubscriptionTakesNoSamplesAndOnResumeSendsItsReadingWholeToTheNewConnection()
     {
         SubscriptionHub hub = Hub();
@@ -69,6 +70,7 @@ public sealed class ResumeSubscriptionTests
     }
 
     [Fact]
+    [Trait("Needs", "Windows")]
     public async Task AfterTheWindowTheSubscriptionsAreGone()
     {
         SubscriptionHub hub = Hub();
@@ -97,6 +99,7 @@ public sealed class ResumeSubscriptionTests
     }
 
     [Fact]
+    [Trait("Needs", "Windows")]
     public async Task AReadSampleRunEndsWithItsConnectionAndIsNotAnsweredOnResume()
     {
         SubscriptionHub hub = Hub();

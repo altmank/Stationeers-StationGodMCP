@@ -17,6 +17,7 @@ namespace StationGodMCP.Tests;
 /// process. A killed hub must free its mod pipe instance like any abrupt end; the other clients (a subscription held,
 /// a call in flight, a half-written line, a bye) are pinned in SubscriptionWireTests and PipeProtocolTests.
 /// </summary>
+[Trait("Needs", "Windows")]
 public sealed class ConnectionLifetimeTests
 {
     [Fact]

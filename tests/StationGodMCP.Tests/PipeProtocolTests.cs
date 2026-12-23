@@ -88,6 +88,7 @@ public sealed class PipeProtocolTests
     }
 
     [Fact]
+    [Trait("Needs", "Windows")]
     public async Task TheServerWritesWhileItsReadWaits()
     {
         using PipeRig rig = new PipeRig();
@@ -103,6 +104,7 @@ public sealed class PipeProtocolTests
     }
 
     [Fact]
+    [Trait("Needs", "Windows")]
     public async Task TheClientWritesWhileItsReadWaits()
     {
         using PipeRig rig = new PipeRig();
@@ -123,6 +125,7 @@ public sealed class PipeProtocolTests
     }
 
     [Fact]
+    [Trait("Needs", "Windows")]
     public async Task AClientThatSendsNothingIsDroppedAndItsInstanceFreed()
     {
         using PipeRig rig = new PipeRig(maxConnections: 1, firstLineMs: 300);
@@ -142,6 +145,7 @@ public sealed class PipeProtocolTests
     }
 
     [Fact]
+    [Trait("Needs", "Windows")]
     public async Task BlankLinesDoNotStopTheFirstLineTimeout()
     {
         using PipeRig rig = new PipeRig(maxConnections: 1, firstLineMs: 300);
@@ -170,6 +174,7 @@ public sealed class PipeProtocolTests
     }
 
     [Fact]
+    [Trait("Needs", "Windows")]
     public async Task ACallStartedJustBeforeItsDeadlineIsAnsweredWithItsResultOnly()
     {
         Scheduling.FakeClock clock = new Scheduling.FakeClock();
@@ -199,6 +204,7 @@ public sealed class PipeProtocolTests
     }
 
     [Fact]
+    [Trait("Needs", "Windows")]
     public async Task ClientsThatDieBeforeTheirWelcomeOrBeforeHelloFreeTheirInstances()
     {
         using PipeRig rig = new PipeRig(maxConnections: 1);
@@ -221,6 +227,7 @@ public sealed class PipeProtocolTests
     }
 
     [Fact]
+    [Trait("Needs", "Windows")]
     public async Task PastTheLimitAClientWaitsUntilAConnectionCloses()
     {
         using PipeRig rig = new PipeRig(maxConnections: 3);

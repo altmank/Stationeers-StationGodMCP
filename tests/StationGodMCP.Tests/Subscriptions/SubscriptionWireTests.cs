@@ -25,6 +25,7 @@ namespace StationGodMCP.Tests.Subscriptions;
 /// topic's events, a new world ending devices subscriptions, limits, a closed connection dropping its subscriptions,
 /// and each sample and update counted for its stream with its main-thread ms.
 /// </summary>
+[Trait("Needs", "Windows")]
 public sealed class SubscriptionWireTests
 {
     private readonly ValueReader _reader = new ValueReader();

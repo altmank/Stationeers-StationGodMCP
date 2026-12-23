@@ -25,6 +25,7 @@ public sealed class JobsTopicWireTests
     private long _frame = 1;
 
     [Fact]
+    [Trait("Needs", "Windows")]
     public async Task AFinishedJobReachesItsSubscriberAsOneJobEndedEvent()
     {
         SubscriptionHub hub = Hub();
@@ -63,6 +64,7 @@ public sealed class JobsTopicWireTests
     }
 
     [Fact]
+    [Trait("Needs", "Windows")]
     public async Task FailedAndDroppedJobsAreEventsTooWithTheirErrorAndTheNextSeq()
     {
         SubscriptionHub hub = Hub();
@@ -91,6 +93,7 @@ public sealed class JobsTopicWireTests
     }
 
     [Fact]
+    [Trait("Needs", "Windows")]
     public async Task EverySubscriberOfEveryClientGetsEveryJobAndEndedOnesGetNothing()
     {
         SubscriptionHub hub = Hub();
@@ -119,6 +122,7 @@ public sealed class JobsTopicWireTests
     }
 
     [Fact]
+    [Trait("Needs", "Windows")]
     public async Task ANewWorldLeavesTheJobsTopicInPlace()
     {
         SubscriptionHub hub = Hub();
@@ -134,6 +138,7 @@ public sealed class JobsTopicWireTests
     }
 
     [Fact]
+    [Trait("Needs", "Windows")]
     public async Task TheJobsTopicTakesTopicAloneAndCountsAgainstTheLimit()
     {
         using PipeRig rig = Rig(new SubscriptionHub(NoDevices.Instance, NoLogic.Instance, new SubscriptionLimits(1, 8192, 1.5)));

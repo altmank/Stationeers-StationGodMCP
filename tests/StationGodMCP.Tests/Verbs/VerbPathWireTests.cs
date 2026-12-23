@@ -33,6 +33,7 @@ public sealed class VerbPathWireTests
     private readonly ConcurrentQueue<string> _ran = new ConcurrentQueue<string>();
 
     [Fact]
+    [Trait("Needs", "Windows")]
     public async Task APendingVerbAnswersOnceItsWorkIsReadyAndIsTimedUnderItsWhat()
     {
         using PipeRig rig = Rig();
@@ -51,6 +52,7 @@ public sealed class VerbPathWireTests
     }
 
     [Fact]
+    [Trait("Needs", "Windows")]
     public async Task APendingVerbsFailureIsItsRefusal()
     {
         using PipeRig rig = Rig();
@@ -67,6 +69,7 @@ public sealed class VerbPathWireTests
     }
 
     [Fact]
+    [Trait("Needs", "Windows")]
     public async Task AGameMemberThisBuildLacksAnswersGameChanged()
     {
         using PipeRig rig = Rig();
@@ -96,6 +99,7 @@ public sealed class VerbPathWireTests
     }
 
     [Fact]
+    [Trait("Needs", "Windows")]
     public async Task APendingVerbHoldsItsStreamWhileAnotherStreamGoesOn()
     {
         using PipeRig rig = Rig();
@@ -115,6 +119,7 @@ public sealed class VerbPathWireTests
     }
 
     [Fact]
+    [Trait("Needs", "Windows")]
     public async Task APendingVerbsSlicesCountInItsStreamsCost()
     {
         using PipeRig rig = Rig();
@@ -130,6 +135,7 @@ public sealed class VerbPathWireTests
     }
 
     [Fact]
+    [Trait("Needs", "Windows")]
     public async Task ACallIsScheduledByItsWhatsCost()
     {
         using PipeRig rig = Rig();
@@ -167,6 +173,7 @@ public sealed class VerbPathWireTests
     }
 
     [Fact]
+    [Trait("Needs", "Windows")]
     public async Task AHandlersNotesReachItsReply()
     {
         using PipeRig rig = Rig();
