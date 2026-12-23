@@ -111,10 +111,12 @@ internal sealed class GasCheckView
 
     /// <summary>
     /// A finished job's status with its gas check: gas_lost when the check failed, whatever the rest found;
-    /// applied_with_differences for an otherwise clean job whose lost gas had to be put back.
+    /// applied_with_differences for an otherwise clean job whose lost gas had to be put back; applied_unchecked for one
+    /// whose gas check could not run.
     /// </summary>
     internal static string JobStatus(string status, GasCheckView? check) =>
-        check == null || !check.Checked ? status
+        check == null ? status
+        : !check.Checked ? status == "applied" ? "applied_unchecked" : status
         : !check.Ok ? GasLostStatus
         : check.Recovered.Count > 0 && status == "applied" ? "applied_with_differences"
         : status;

@@ -260,6 +260,9 @@ public sealed class RunRecord
     /// <summary>The world the run started in.</summary>
     public string? World { get; }
 
+    /// <summary>That world's lasting id (IGameLink.SaveId): whose world scripts the run sees.</summary>
+    public string? SaveId { get; init; }
+
     public DateTime Started { get; }
 
     public DateTime? Ended { get; internal set; }

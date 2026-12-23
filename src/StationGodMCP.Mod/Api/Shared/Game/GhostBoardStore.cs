@@ -40,6 +40,8 @@ internal static class GhostBoardStore
     private static GhostBoard _board = new GhostBoard();
     private static bool _loaded;
 
+    private static GhostBoardFile _boardFile = new GhostBoardFile();
+
     // The file the board was read from, kept so a write after the world changed still goes to its own save.
     private static string? _file;
     private static float _saveAt = float.PositiveInfinity;
@@ -530,6 +532,7 @@ internal static class GhostBoardStore
         }
 
         _board = new GhostBoard();
+        _boardFile = new GhostBoardFile();
         _loaded = false;
         _file = null;
         _savedAs.Clear();
@@ -612,10 +615,14 @@ internal static class GhostBoardStore
 
         try
         {
-            GhostBoard read = GhostBoard.FromJson(JObject.Parse(File.ReadAllText(file)), out int skipped);
+            GhostBoard read = _boardFile.Read(file, out int skipped);
             if (skipped > 0)
             {
                 StationGodMod.LogWarning($"{skipped} ghosts in {file} did not read and were left out.");
+            }
+            else if (_boardFile.Unread != null)
+            {
+                StationGodMod.LogWarning($"The ghost board {file} holds no list of ghosts.");
             }
 
             // Ghosts placed before the file was read (not running yet) are kept on top of the file's.
@@ -707,25 +714,10 @@ internal static class GhostBoardStore
 
         try
         {
-            if (_board.Count == 0)
+            if (_boardFile.Write(file, _board) is { } kept)
             {
-                if (File.Exists(file))
-                {
-                    File.Delete(file);
-                }
-
-                return;
+                StationGodMod.LogWarning($"The ghost board {file} had not read whole: it is kept as {kept}.");
             }
-
-            Directory.CreateDirectory(Path.GetDirectoryName(file)!);
-            string temporary = file + ".tmp";
-            File.WriteAllText(temporary, _board.ToJson().ToString(Formatting.Indented));
-            if (File.Exists(file))
-            {
-                File.Delete(file);
-            }
-
-            File.Move(temporary, file);
         }
         catch (Exception exception) when (exception is IOException || exception is UnauthorizedAccessException)
         {

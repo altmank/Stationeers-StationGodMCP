@@ -58,6 +58,7 @@ internal static class HeldTickJobs
     private static CallContext _activeContext;
     private static bool _tickHeld;
     private static bool _releaseOwed;
+    private static bool _tickRetaken;
     private static long _next;
 
     static HeldTickJobs()
@@ -73,6 +74,9 @@ internal static class HeldTickJobs
 
     /// <summary>A job holds the game tick now (the dispatcher's request budget is smaller then).</summary>
     internal static bool HoldsTick => _tickHeld;
+
+    /// <summary>A save let the tick go while the running job had it, so game ticks ran in the middle of the job.</summary>
+    internal static bool TickRetaken => _tickRetaken;
 
     /// <summary>How long jobs held the tick since the mod loaded, by HoldLengths bucket (server info runtime.job_holds).</summary>
     internal static long[] HoldCounts() => HoldTimes.Counts();
@@ -168,6 +172,7 @@ internal static class HeldTickJobs
 
         GameManager.PauseGameTick();
         _tickHeld = true;
+        _tickRetaken = false;
         NoteHeld(id, tool);
         _active = job;
         _activeContext = context;
@@ -286,6 +291,17 @@ internal static class HeldTickJobs
         {
             StartWaiting();
             return;
+        }
+
+        switch (JobSaveWait.Next(_active.WaitsOutSave, IsSaving(), GameManager.GameTickPaused))
+        {
+            case SaveWaitStep.Wait:
+                return;
+            case SaveWaitStep.TakeTick:
+                GameManager.PauseGameTick();
+                _tickHeld = true;
+                _tickRetaken = true;
+                return;
         }
 
         JobStep step;
@@ -432,10 +448,18 @@ internal static class HeldTickJobs
     /// <summary>
     /// The world was left (WorldStores): queued runs are dropped (each one's end is told, refused game_not_running) and
     /// finished jobs forgotten, so a poll in the next world answers job_not_found rather than a job of the last one. A
-    /// running job is left to end on its own.
+    /// running job ends here too (told the same way): no step runs in the menu, so it would go on in the next world.
     /// </summary>
     internal static void ForgetWorld()
     {
+        HeldTickJob? running = _active;
+        if (running != null)
+        {
+            _active = null;
+            _activeContext = CallContext.None;
+            ReleaseTick();
+        }
+
         if (Ended != null)
         {
             foreach (KeyValuePair<string, QueuedJob> entry in Waiting.Entries())
@@ -448,6 +472,11 @@ internal static class HeldTickJobs
         Waiting.Clear();
         Finished.Clear();
         Holds.Clear();
+        if (running != null)
+        {
+            Ended?.Invoke(running.Failed(new ErrorView("game_not_running",
+                "The world was left before the job ended; what it had done until then stays in that world.")));
+        }
     }
 
     // The next queued job, once nothing holds the tick; one the world can no longer run is dropped, refused.
@@ -637,6 +666,12 @@ internal abstract class HeldTickJob
     internal string Id { get; }
 
     internal abstract JobStep Step(double untilMs);
+
+    /// <summary>
+    /// The state changes pipe networks or checks them, which needs the held tick: while a save runs it takes no step,
+    /// and none after it until the tick is held again (JobSaveWait). The other states meet a save themselves.
+    /// </summary>
+    internal virtual bool WaitsOutSave => false;
 
     /// <summary>The job as polled while it runs.</summary>
     internal abstract object View();

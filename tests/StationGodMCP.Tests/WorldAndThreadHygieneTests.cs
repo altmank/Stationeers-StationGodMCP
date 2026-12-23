@@ -77,6 +77,35 @@ public sealed class WorldAndThreadHygieneTests
     }
 
     [Fact]
+    public void LeavingAWorldEndsTheRunningJob()
+    {
+        Assert.Contains("HeldTickJobs.ForgetWorld", RegisteredClears());
+        MethodDeclarationSyntax forget = Class("Api/Shared/Game/HeldTickJobs.cs", "HeldTickJobs").Members
+            .OfType<MethodDeclarationSyntax>().Single(method => method.Identifier.Text == "ForgetWorld");
+
+        Assert.Contains(forget.DescendantNodes().OfType<AssignmentExpressionSyntax>(),
+            set => set.Left.ToString() == "_active" && set.Right.IsKind(SyntaxKind.NullLiteralExpression));
+        Assert.Contains(forget.DescendantNodes().OfType<InvocationExpressionSyntax>(),
+            call => call.Expression.ToString() == "ReleaseTick");
+    }
+
+    [Theory]
+    [InlineData("Runs/RunJobs.cs", "RunAwaitingRemovals")]
+    [InlineData("Runs/RunJobs.cs", "RunBuilding")]
+    [InlineData("Runs/RunJobs.cs", "RunAwaitingCheck")]
+    [InlineData("Upgrades/UpgradeJobs.cs", "Swapping")]
+    [InlineData("Upgrades/UpgradeJobs.cs", "AwaitingCheck")]
+    [InlineData("Build/BuildJobs.cs", "BuildApplying")]
+    [InlineData("Build/BuildJobs.cs", "BuildSettling")]
+    public void AJobThatChangesPipesWaitsOutASave(string file, string state)
+    {
+        PropertyDeclarationSyntax? waits = Class("Api/Shared/Game/" + file, state).Members
+            .OfType<PropertyDeclarationSyntax>().SingleOrDefault(property => property.Identifier.Text == "WaitsOutSave");
+
+        Assert.Equal("true", waits?.ExpressionBody?.Expression.ToString());
+    }
+
+    [Fact]
     public void TheStatePacketCountIsReadAndWrittenAtomically()
     {
         ClassDeclarationSyntax replication = Class("Api/Shared/Game/JobReplication.cs", "JobReplication");

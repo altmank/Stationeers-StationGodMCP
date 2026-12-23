@@ -190,7 +190,7 @@ internal sealed partial class Run : IRunChannel, IPipelineExtras, IVerbCalls
         if (_pipeline.Scripts is { } store)
         {
             run["scripts_dir"] = store.Root;
-            run["world"] = Record.World;
+            run["world"] = Record.SaveId;
         }
 
         return run;
@@ -224,7 +224,7 @@ internal sealed partial class Run : IRunChannel, IPipelineExtras, IVerbCalls
     private async Task ServeAsync(WorkerPool pool)
     {
         // Every call of the run is made for the world it started in (the link refuses it unsent once that is gone).
-        _pipeline.PinWorld(Record.Stream, Record.World);
+        _pipeline.PinWorld(Record.Stream, Record.World, Record.SaveId);
         ScriptWorker worker;
         try
         {

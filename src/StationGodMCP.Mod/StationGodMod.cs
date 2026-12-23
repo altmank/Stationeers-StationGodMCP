@@ -418,7 +418,7 @@ public sealed class StationGodMod : ModBehaviour
         bool entered = worldId != _publishedWorld;
         _publishedState = state;
         _publishedWorld = worldId;
-        WorldFacts world = new WorldFacts(worldId, SaveName(), WorldStores.Epoch);
+        WorldFacts world = new WorldFacts(worldId, SaveName(), WorldStores.Epoch, SaveId());
         ServerFacts.Current = new ServerFacts(Version, Pipe.Value, Application.isBatchMode, world, state);
         if (entered)
         {
@@ -445,6 +445,11 @@ public sealed class StationGodMod : ModBehaviour
         string? name = XmlSaveLoad.Instance != null ? XmlSaveLoad.Instance.CurrentStationName : null;
         return string.IsNullOrEmpty(name) ? null : name;
     }
+
+    // The game's own id of the world, written into every save of it and read back by a load (WorldData.Id).
+    private static string? SaveId() => string.IsNullOrWhiteSpace(Assets.Scripts.Objects.World.CurrentId)
+        ? null
+        : Assets.Scripts.Objects.World.CurrentId;
 
     private void StartTcpServer(RemoteSettings remote)
     {

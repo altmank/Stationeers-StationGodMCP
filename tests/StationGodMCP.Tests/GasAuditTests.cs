@@ -285,7 +285,8 @@ public sealed class GasAuditTests
     [InlineData("stopped", true, false, 0, "gas_lost")]
     [InlineData("applied_with_differences", true, false, 1, "gas_lost")]
     [InlineData("stopped", true, true, 1, "stopped")]
-    [InlineData("applied", false, false, 0, "applied")]
+    [InlineData("applied", false, false, 0, "applied_unchecked")]
+    [InlineData("stopped", false, false, 0, "stopped")]
     public void AFailedGasCheckOverridesTheJobStatus(string status, bool isChecked, bool ok, int refills,
         string expected)
     {

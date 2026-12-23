@@ -155,10 +155,34 @@ public sealed class ScriptRunTests : IDisposable
             await bench.Host.RunScriptAsync(new JsonObject { ["name"] = "mine" }, ReplyHooks.None)));
 
         bench.World.ChangeWorldQuietly("world-2");
+        bench.World.SaveId = "save-2";
         VerbReply elsewhere = await bench.Host.RunScriptAsync(new JsonObject { ["name"] = "mine" }, ReplyHooks.None);
         Assert.Equal("script_world", Failed(elsewhere).Code);
         Assert.Null(bench.Host.Find("script-2"));
     }
+
+    [PythonFact]
+    public async Task AWorldScriptIsStillThereWhenItsSaveIsLoadedAgain()
+    {
+        await using RunBench bench = new(scripts: _store);
+        await SaveAsync(bench, "mine", "def main() -> str:\n    print('mine')\n    return 'mine'\n", scope: "world");
+
+        bench.World.ChangeWorldQuietly("world-2");
+
+        JsonObject found = Done(await ScriptAsync(bench, "find", new JsonObject()));
+        Assert.Equal("mine", (string?)found["scripts"]![0]!["name"]);
+        Assert.Equal("mine", (string?)Done(await ScriptAsync(bench, "inspect", new JsonObject { ["name"] = "mine" }))["name"]);
+        Assert.StartsWith("script-1 done", RunBench.Text(
+            await bench.Host.RunScriptAsync(new JsonObject { ["name"] = "mine" }, ReplyHooks.None)));
+        Assert.Contains("returned: mine", RunBench.Text(await bench.Host.RunScriptAsync(new JsonObject
+        {
+            ["code"] = "from sg.lib import mine\nsg.script('mine')()"
+        }, ReplyHooks.None)));
+        Done(await ScriptAsync(bench, "remove", new JsonObject { ["name"] = "mine", ["scope"] = "world" }));
+    }
+
+    private static async Task<VerbReply> ScriptAsync(RunBench bench, string verb, JsonObject options) =>
+        await bench.Pipeline.CallAsync(new VerbCall(verb, "script", options, Face.Direct), CancellationToken.None);
 
     // ---- composition (B-7) ------------------------------------------------------------------------------------------
 

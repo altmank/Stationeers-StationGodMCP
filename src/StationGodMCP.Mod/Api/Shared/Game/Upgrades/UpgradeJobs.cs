@@ -20,7 +20,7 @@ namespace StationGodMCP.Api.Shared.Game.Upgrades;
 /// tick held, so no tick runs between its steps) and, only if it finds nothing, the pieces are swapped, one per step,
 /// still with the tick held. Once the old pieces are gone the result is checked against what was recorded, and the
 /// tick is let go. A save that starts meanwhile owns the tick from then on: the run is refused before any change, or,
-/// once swapping has begun, it goes on and the tick is left for the save to let go.
+/// once swapping has begun, it waits for the save to end, takes the tick again and goes on.
 /// </summary>
 internal static class UpgradeJobs
 {
@@ -188,6 +188,8 @@ internal sealed class Swapping : ActiveUpgrade
         new UpgradeJobView(Id, Request.Goal.Tool, "stopped", Preflight,
             new UpgradeJobResult(_finalCheck, _log, null, error));
 
+    internal override bool WaitsOutSave => true;
+
     internal override JobStep Step(double untilMs)
     {
         bool done;
@@ -257,6 +259,8 @@ internal sealed class AwaitingCheck : ActiveUpgrade
     internal override object Failed(ErrorView error) =>
         new UpgradeJobView(Id, Request.Goal.Tool, "applied_unchecked", Preflight,
             new UpgradeJobResult(_outcome.FinalCheck, _outcome.Log, null, error));
+
+    internal override bool WaitsOutSave => true;
 
     internal override JobStep Step(double untilMs)
     {

@@ -195,6 +195,8 @@ internal sealed class RunAwaitingRemovals : ActiveRun
         new RunJobView(Id, Request.Tool, "stopped", Preflight,
             new RunJobResultView(_finalCheck, _outcome.Log, null, error));
 
+    internal override bool WaitsOutSave => true;
+
     internal override JobStep Step(double untilMs)
     {
         _frames++;
@@ -242,6 +244,8 @@ internal sealed class RunBuilding : ActiveRun
     internal override object Failed(ErrorView error) =>
         new RunJobView(Id, Request.Tool, "stopped", Preflight,
             new RunJobResultView(_finalCheck, _outcome.Log, null, error));
+
+    internal override bool WaitsOutSave => true;
 
     internal override JobStep Step(double untilMs)
     {
@@ -294,6 +298,8 @@ internal sealed class RunAwaitingCheck : ActiveRun
     internal override object Failed(ErrorView error) =>
         new RunJobView(Id, Request.Tool, "applied_unchecked", Preflight,
             new RunJobResultView(_finalCheck, _outcome.Log, null, error));
+
+    internal override bool WaitsOutSave => true;
 
     internal override JobStep Step(double untilMs)
     {
