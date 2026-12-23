@@ -15,14 +15,16 @@ public sealed class StandTests
 {
     private static readonly Box3 Battery = new(new Vec3(-0.5, 0, -0.5), new Vec3(0.5, 1, 0.5));
 
-    private static StandFloor? Ground(Vec3 feet) => new("terrain");
+    // Level ground at y 0.
+    private static StandFloor? Ground(Vec3 feet, double drop) =>
+        feet.Y >= -0.1 && feet.Y <= drop ? new("terrain", 0) : null;
 
-    private static StandFloor? NoGround(Vec3 feet) => null;
+    private static StandFloor? NoGround(Vec3 feet, double drop) => null;
 
     private static bool Clear(Vec3 eye, Vec3 point) => true;
 
     private static StandResult Find(Box3 target, StandOptions options, IReadOnlyList<StandObstacle> obstacles,
-        System.Func<Vec3, StandFloor?>? floor = null, System.Func<Vec3, Vec3, bool>? line = null) =>
+        System.Func<Vec3, double, StandFloor?>? floor = null, System.Func<Vec3, Vec3, bool>? line = null) =>
         StandSearch.Find(target, new Vec3(5, 0, 0), options, obstacles, floor ?? Ground, line ?? Clear);
 
     // ---- stand search ----
@@ -59,7 +61,7 @@ public sealed class StandTests
         StandOptions on = StandOptions.Default with { On = true };
 
         StandResult.Stand stand = Assert.IsType<StandResult.Stand>(StandSearch.Find(pad, new Vec3(0, 0, 0), on,
-            new List<StandObstacle> { new("pad", pad) }, feet => new StandFloor("pad"), Clear));
+            new List<StandObstacle> { new("pad", pad) }, (feet, drop) => new StandFloor("pad", 0.2), Clear));
 
         Assert.Equal("pad", stand.Floor);
         Assert.Equal(0.2, stand.Feet.Y, 6);
@@ -114,6 +116,33 @@ public sealed class StandTests
         List<StandObstacle> obstacles = new() { new("1", Battery), new("floor", tile) };
 
         Assert.IsType<StandResult.Stand>(Find(Battery, StandOptions.Default, obstacles));
+    }
+
+    [Fact]
+    public void ARaisedWallDeviceIsStoodBeforeOnTheFloor()
+    {
+        Box3 button = new(new Vec3(-0.2, 1.0, -0.05), new Vec3(0.2, 1.5, 0.05));
+
+        StandResult.Stand stand = Assert.IsType<StandResult.Stand>(Find(button, StandOptions.Default,
+            new List<StandObstacle> { new("1", button) }));
+
+        Assert.Equal(0, stand.Feet.Y, 6);
+        Assert.True(stand.EyeToTargetM <= StandOptions.Default.ReachM);
+    }
+
+    // Under a raised device stands something low: the body is checked where the feet end up, not at the device's height.
+    [Fact]
+    public void TheFeetLoweredToTheFloorStayClearOfWhatStandsThere()
+    {
+        Box3 button = new(new Vec3(-0.2, 1.8, -0.05), new Vec3(0.2, 2.0, 0.05));
+        Box3 crate = new(new Vec3(-1, 0, -1), new Vec3(1, 1, 1));
+
+        StandResult.Stand stand = Assert.IsType<StandResult.Stand>(Find(button, StandOptions.Default,
+            new List<StandObstacle> { new("1", button), new("crate", crate) }));
+
+        Assert.Equal(0, stand.Feet.Y, 6);
+        Assert.True(StandSearch.BodyWithClearance(stand.Feet, StandOptions.Default.ClearM).Penetration(crate) <= 0.005);
+        Assert.Contains(stand.Rejected, r => r.Reason == "overlaps crate");
     }
 
     // ---- option check ----

@@ -46,10 +46,10 @@ internal static class StandWorld
         return StandSearch.Find(body, from, options, obstacles, FloorBelow, (eye, point) => LineClear(eye, point, target));
     }
 
-    private static StandFloor? FloorBelow(Vec3 feet)
+    private static StandFloor? FloorBelow(Vec3 feet, double drop)
     {
         Vector3 top = Bodies.U(feet) + Vector3.up * 0.1f;
-        RaycastHit[] hits = Physics.RaycastAll(top, Vector3.down, (float)StandSearch.FloorDropM + 0.1f,
+        RaycastHit[] hits = Physics.RaycastAll(top, Vector3.down, (float)drop + 0.1f,
             Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
         float nearest = float.MaxValue;
         StandFloor? floor = null;
@@ -62,7 +62,7 @@ internal static class StandWorld
             }
 
             nearest = hit.distance;
-            floor = new StandFloor(thing != null ? thing.ReferenceId.ToString() : Terrain);
+            floor = new StandFloor(thing != null ? thing.ReferenceId.ToString() : Terrain, hit.point.y);
         }
 
         return floor;
