@@ -12,20 +12,20 @@ namespace StationGodMCP.Tests.Budget;
 public sealed class LongFrameTests
 {
     [Fact]
-    public void AWholeFrameOverFiftyMsIsNamedWithStationGodsPartsCallsAndCollections()
+    public void ALongUpdateIsNamedWithItsPartsCallsAndCollections()
     {
         LongFrames notes = new LongFrames("world model", "requests");
-        Assert.Null(notes.Check(16.0, 16, 0.0)); // the first frame only sets the typical frame
         notes.Begin(81250, gcCollections: 16);
         notes.Section(0, 0.3);
-        notes.Section(1, 2.2);
-        notes.Call("find.thing", 1.9);
-        notes.End(2.6, gcCollections: 16);
+        notes.Section(1, 19.2);
+        notes.Call("find.thing", 18.9);
+        notes.End(19.6, gcCollections: 16);
 
-        string? line = notes.Check(wholeMs: 71.0, gcNow: 17, nowS: 100.0);
+        // The first one is written at once, however early in the game.
+        string? line = notes.Check(wholeMs: 71.0, gcNow: 17, nowS: 1.0);
 
-        Assert.Equal("Long frame 81250: 71.0 ms in all, StationGod 2.6 ms (world model 0.3, requests 2.2); calls: " +
-                     "find.thing 1.9; GC collections in or after it: 1 (after StationGod's Update).", line);
+        Assert.Equal("Long frame 81250: 71.0 ms in all, StationGod 19.6 ms (world model 0.3, requests 19.2); calls: " +
+                     "find.thing 18.9; GC collections in or after it: 1 (after StationGod's Update).", line);
     }
 
     [Fact]
@@ -45,19 +45,27 @@ public sealed class LongFrameTests
     }
 
     [Fact]
-    public void AServersOrdinaryFiftyMsFramesAreNotLongButAStallIs()
+    public void ALongFrameOfTheGameOrAnotherModSaysNothing()
     {
         LongFrames notes = new LongFrames("requests");
-        for (int frame = 0; frame < 200; frame++)
+        for (int frame = 0; frame < 5; frame++)
         {
             notes.Begin(frame, 0);
             notes.End(1.0, 0);
-            Assert.Null(notes.Check(50.0 + frame % 5, 0, frame * 20.0));
+            Assert.Null(notes.Check(frame == 4 ? 140.0 : 16.0, 0, frame * 1000.0));
         }
+    }
 
-        notes.Begin(200, 0);
-        notes.End(1.0, 0);
-        Assert.NotNull(notes.Check(140.0, 0, 5000.0));
+    [Fact]
+    public void ALineComesAtMostEveryFiveMinutes()
+    {
+        LongFrames notes = new LongFrames("requests");
+        notes.Begin(1, 0);
+        notes.End(LongFrames.OwnMs, 0);
+
+        Assert.NotNull(notes.Check(20.0, 0, 50.0));
+        Assert.Null(notes.Check(20.0, 0, 349.0));
+        Assert.NotNull(notes.Check(20.0, 0, 350.0));
     }
 
     [Fact]
