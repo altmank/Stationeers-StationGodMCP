@@ -20,8 +20,8 @@ memory, but for any device in the world at once and without a chip.
 | Call | What it does | Main options |
 | --- | --- | --- |
 | `find device` | Every device in the world, or on one gateway's networks. | `name`, `prefab`, `gateway` |
-| `inspect device` | One device and every logic type it can read or write; for a rocket's device its rocket, for an umbilical its pairing, for a Logic Rocket Uplink its downlink (see *Rockets and umbilicals*). `include: ["interactables"]` lists its switches and buttons, for `write interact` (after 2.22.0). | `id`, `include: ["logic_types", "interactables"]` |
-| `write interact` | Press a thing's switch or button as the player does (after 2.22.0; see *Pressing a switch*). | `id`, `interactable`, `state`, `hand`, `force` (a cheat) |
+| `inspect device` | One device and every logic type it can read or write; for a rocket's device its rocket, for an umbilical its pairing, for a Logic Rocket Uplink its downlink (see *Rockets and umbilicals*). `include: ["interactables"]` lists its switches and buttons, for `write interact` (since 2.23.0). | `id`, `include: ["logic_types", "interactables"]` |
+| `write interact` | Press a thing's switch or button as the player does (since 2.23.0; see *Pressing a switch*). | `id`, `interactable`, `state`, `hand`, `force` (a cheat) |
 | `write uplink` | Point a Logic Rocket Uplink at a downlink, as a screwdriver would. | `id`, `downlink` |
 | `read logic` | Read one logic value. | `id`, `logic` |
 | `write logic` | Write one logic value; the reply reads it back at once (`current_value`). | `id`, `logic`, `value` |
@@ -47,7 +47,7 @@ memory, but for any device in the world at once and without a chip.
 
 ## Pressing a switch
 
-`write interact` (after 2.22.0) presses a switch or button the way the player's click does, so a thing with no logic
+`write interact` (since 2.23.0) presses a switch or button the way the player's click does, so a thing with no logic
 type for it can be used too.
 
 ```json

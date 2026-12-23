@@ -1,10 +1,34 @@
 # Changelog
 
-## Unreleased
+## 2.23.0
 
-- move player can stand the player within reach of a target, clear of things and on a floor; write interact presses a thing's switch or button as the player would; inspect device lists them.
-- release.ps1 -Draft no longer tags before the build and tests pass.
-- write needs sets a player's nutrition, hydration and waste and reads them back; inspect player shows the waste ratio.
+For game 0.2.6437. That update changed a function 2.22.0 calls, so part of 2.22.0 fails on it. Update the mod and the sidecar together: unpack the new archive from the mod's `Sidecar` folder.
+
+**Works again**
+
+- Everything that reads the air: listing rooms, your vitals, checking fire risk, moving gas, the layout and rule checks, removing structures and swapping walls.
+
+**New**
+
+- `move player` can stand you within reach of a thing, clear of other things and on a floor, also below a switch high on a wall.
+- `write interact` presses a thing's switch or button as you would; `inspect device` lists them.
+- `write needs` sets a player's food, water and waste (a cheat); `inspect player` shows the waste level.
+
+**Fixed: things that were lost**
+
+- Gas no longer vanishes when the game saves while pipes are being built or swapped. The build waits for the save and then goes on.
+- When you put part of an ingot into the Ingot Vault, the rest keeps its true amount of metal. Before, storing that rest later counted far too much.
+- A build that is still running when you leave a world ends there. Before, it went on in the next world you loaded.
+- A script saved for one world is found again after that save is loaded again.
+- Without Lattice: a file of planned ghosts that cannot be read is kept beside the new one, and ghosts of a cancelled load no longer show up in the next new world.
+
+**Fixed: ghosts and the rest**
+
+- Ctrl+H and the ghost menu's switch also hide the ghosts Lattice draws.
+- If you join a world and have StationGod and Lattice, the ghost menu counts the planned ghosts and can take them off.
+- Loading, pasting or recolouring a very large plan no longer freezes the game.
+- What you can reach or see is judged from your real eye height, about 1 m.
+- StationGod's messages stand in BepInEx's `LogOutput.log`, and the log names a slow frame only when StationGod itself was slow.
 
 ## 2.22.0
 

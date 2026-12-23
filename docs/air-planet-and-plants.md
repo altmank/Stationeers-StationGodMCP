@@ -23,9 +23,9 @@ Units: pressure in kPa, temperature in kelvin, gas in moles, liquids also in lit
 | `find plant` | Every plant in a tray, planter or station in short (stage, health, problems in plain words, time to harvest); one plant, or `verbose`, in full: needs, conditions and forecasts to the next stage, harvest and seeds. | `id`, `include: ["unplanted"]`, `verbose` |
 | `inspect genes`, `write genes` | Read or edit the genes of plants, seeds and produce, as the Gene Splicer does. `write genes` is a cheat: it reports first, and `confirm: true` edits. | `id`, `genes`, `unit`, `allow: ["out_of_range"]`, `confirm`, `include: ["notes"]` (each gene's meaning) |
 | `inspect reagents` | What a furnace, centrifuge, mixer or microwave holds, reagent by reagent (logic only gives the total). | `id` |
-| `inspect player` | Your hunger and thirst: stores, capacities, drain rates and time until empty, awake and asleep; what you wear and hold (`gear`, `worn`), and how full the stomach's waste is (`waste_ratio`, after 2.22.0). | none |
-| `write needs` | A cheat: set a player's nutrition, hydration and waste (after 2.22.0; see *Setting hunger, thirst and waste*). | `player`, `nutrition`, `hydration`, `waste`, `confirm` |
-| `move player` | A cheat: move a player anywhere at once, to a point, beside a thing or beside another player (see *Moving a player*). | `at`, or `to`, or `to_player`; `player`, `safe_ground`, `stand` (after 2.22.0), `confirm` |
+| `inspect player` | Your hunger and thirst: stores, capacities, drain rates and time until empty, awake and asleep; what you wear and hold (`gear`, `worn`), and how full the stomach's waste is (`waste_ratio`, since 2.23.0). | none |
+| `write needs` | A cheat: set a player's nutrition, hydration and waste (since 2.23.0; see *Setting hunger, thirst and waste*). | `player`, `nutrition`, `hydration`, `waste`, `confirm` |
+| `move player` | A cheat: move a player anywhere at once, to a point, beside a thing or beside another player (see *Moving a player*). | `at`, or `to`, or `to_player`; `player`, `safe_ground`, `stand` (since 2.23.0), `confirm` |
 | `write health` | A cheat: heal a player of every kind of damage, body and organs, brain included (see *Healing a player*). | `player`, `confirm` |
 | `check ignition` | Whether anything you carry would catch fire in the air around you, by the game's fire rule; with `id`, how far a tank's, canister's or pipe network's contents are from lighting by themselves. | `id`, `include: ["prefabs"]` |
 | `inspect health` | The damage of any thing, or of every piece of one network, worst first. | `id`, `network` (with `kind`, `damaged_only`) |
@@ -49,7 +49,7 @@ pipe network lists (the game tick holds them during its passes), the scan, the r
 
 ## Setting hunger, thirst and waste
 
-`write needs` (after 2.22.0) is a cheat: it sets a player's stores as the console's `player setnutrition` does and reads
+`write needs` (since 2.23.0) is a cheat: it sets a player's stores as the console's `player setnutrition` does and reads
 them back. It reports first; `confirm: true` sets them.
 
 ```json
@@ -94,7 +94,7 @@ moves the player; left out, the call reports where the player stands and where t
   orbital launch mounts are deployed) there is no terrain and no gravity, so it stands the player 0.5 m above the
   highest structure at that x and z (a mount's deck, a station's roof), or keeps the point when nothing is built
   there. `to` of a mount or anything else up there lands beside it as on the ground; the player floats there.
-- **`stand: {}`** (after 2.22.0), with `to` or `at`, stands the player where they can use the target: on the floor in
+- **`stand: {}`** (since 2.23.0), with `to` or `at`, stands the player where they can use the target: on the floor in
   front of it, clear of everything, with a free line to it. `reach_m` (2.5, at most 3) is measured from the eye, about
   1 m above the feet; `clear_m` (0.1) is the space kept around the body; `floor: "any"` also takes a point with no
   floor; `on: true` stands on top of it. With no such place the call is refused (`no_clear_stand`, with why each point
