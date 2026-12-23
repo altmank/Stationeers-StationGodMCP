@@ -3,8 +3,8 @@
   <PropertyGroup>
     <!-- Built beside the sidecar, outside the source tree: StationeersLaunchPad scans enabled mod folders recursively
          for DLLs. Its own folder under the sidecar's root, so the two projects never share obj. -->
-    <!-- Not Windows: no LOCALAPPDATA, so under the repo's obj. -->
-    <StationGodServerRoot Condition="'$(StationGodServerRoot)' == '' And '$(LOCALAPPDATA)' == ''">$(RepoRoot)obj/sidecar-build</StationGodServerRoot>
+    <!-- Not on Windows: no mod folder is near, so under the repo's obj. -->
+    <StationGodServerRoot Condition="'$(StationGodServerRoot)' == '' And '$(OS)' != 'Windows_NT'">$(RepoRoot)obj/sidecar-build</StationGodServerRoot>
     <StationGodServerRoot Condition="'$(StationGodServerRoot)' == ''">$(LOCALAPPDATA)\StationGodMCP\build</StationGodServerRoot>
     <BaseOutputPath>$(StationGodServerRoot)\client\bin\</BaseOutputPath>
     <BaseIntermediateOutputPath>$(StationGodServerRoot)\client\obj\</BaseIntermediateOutputPath>

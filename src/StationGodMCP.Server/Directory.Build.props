@@ -3,8 +3,8 @@
   <PropertyGroup>
     <!-- StationeersLaunchPad scans enabled mod folders recursively for DLLs, so the sidecar's build output is kept
          out of the source tree and away from any mod folder. Must be set before Microsoft.Common.props is imported. -->
-    <!-- Not Windows: no LOCALAPPDATA, so under the repo's obj. -->
-    <StationGodServerRoot Condition="'$(StationGodServerRoot)' == '' And '$(LOCALAPPDATA)' == ''">$(RepoRoot)obj/sidecar-build</StationGodServerRoot>
+    <!-- Not on Windows: no mod folder is near, so under the repo's obj. -->
+    <StationGodServerRoot Condition="'$(StationGodServerRoot)' == '' And '$(OS)' != 'Windows_NT'">$(RepoRoot)obj/sidecar-build</StationGodServerRoot>
     <StationGodServerRoot Condition="'$(StationGodServerRoot)' == ''">$(LOCALAPPDATA)\StationGodMCP\build</StationGodServerRoot>
     <BaseOutputPath>$(StationGodServerRoot)\bin\</BaseOutputPath>
     <BaseIntermediateOutputPath>$(StationGodServerRoot)\obj\</BaseIntermediateOutputPath>
