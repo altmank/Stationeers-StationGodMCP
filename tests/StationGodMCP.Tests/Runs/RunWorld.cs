@@ -33,6 +33,9 @@ internal sealed class RunWorld : IHubLink
 
     public string? WorldId { get; private set; } = "world-1";
 
+    /// <summary>The save's own id: a load of the same save keeps it while WorldId changes.</summary>
+    public string? SaveId { get; set; } = "save-1";
+
     public JsonElement? World => FakeHubLink.Element("{\"id\":\"" + WorldId + "\",\"save\":\"fake\",\"epoch\":0}");
 
     public int MaxRequestBytes => 4 * 1024 * 1024;

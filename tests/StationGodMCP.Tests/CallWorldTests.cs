@@ -6,6 +6,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
+using StationGodMCP.Api.Shared;
 using StationGodMCP.Protocol;
 using StationGodMCP.Tests.Verbs;
 using Xunit;
@@ -44,6 +45,15 @@ public sealed class CallWorldTests
         Assert.Equal(new JObject { ["id"] = WorldB.Id, ["save"] = "Vulcan", ["epoch"] = 3 },
             refused["error"]!["data"]!["world"]);
         Assert.Equal(0, rig.Mod.Ran);
+    }
+
+    [Fact]
+    public void TheSavesOwnIdIsSentWhereTheGameHasOne()
+    {
+        JObject sent = JObject.Parse(ApiJson.WriteShared(new WorldFacts("aaaaaaaaaaaaaaaa", "Vulcan", 2, "save-1")));
+
+        Assert.Equal("save-1", (string?)sent["save_id"]);
+        Assert.False(JObject.Parse(ApiJson.WriteShared(WorldA)).ContainsKey("save_id"));
     }
 
     [Fact]

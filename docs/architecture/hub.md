@@ -30,7 +30,7 @@ Options added to today's (`docs/configuration.md`, Sidecar options):
 - `--journal-dir <path>`: where journals live. Default `%LOCALAPPDATA%\StationGodMCP\journal` (Windows) or
   `$XDG_STATE_HOME/stationgodmcp/journal`.
 - `--python <path>`: the Python for script workers. Default `py -3` on Windows, else `python3`.
-- `--scripts-dir <path>`: where the saved scripts live (`shared/` and `world/<world id>/`); the four `script` whats
+- `--scripts-dir <path>`: where the saved scripts live (`shared/` and `world/<save id>/`, `world.save_id`); the four `script` whats
   and `run_script {name}` need it (`SidecarOptions.cs`).
 
 ## Streams

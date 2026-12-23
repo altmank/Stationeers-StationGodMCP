@@ -87,6 +87,20 @@ public sealed class GameLink : IHubLink, IAsyncDisposable
         }
     }
 
+    /// <summary>The save's own id from the same message (world.save_id); the world id where the mod sends none.</summary>
+    public string? SaveId
+    {
+        get
+        {
+            lock (_gate)
+            {
+                return _connection is not { Alive: true } || _lastWorldId == null ? null
+                    : _world is { } world && Wire.Text(world, "save_id") is { Length: > 0 } id ? id
+                    : _lastWorldId;
+            }
+        }
+    }
+
     public GameCatalogue Catalogue => _catalogue;
 
     public GameCatalogue? GameModel => _catalogue;

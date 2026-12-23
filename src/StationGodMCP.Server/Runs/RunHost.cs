@@ -194,7 +194,7 @@ public sealed partial class RunHost : IAsyncDisposable
             }
 
             JsonObject args = options["args"] as JsonObject ?? new JsonObject();
-            switch (store.Open(name, _link.WorldId))
+            switch (store.Open(name, _link.SaveId))
             {
                 case ScriptOutcome<SavedScript>.Refused refusedScript:
                     return new VerbReply.Failed(refusedScript.Code, refusedScript.Message, data: refusedScript.Data);
@@ -246,7 +246,7 @@ public sealed partial class RunHost : IAsyncDisposable
             id = Prefix + _next.ToString(CultureInfo.InvariantCulture);
         }
 
-        RunRecord record = new(id, code, confirm, _link.NewStream(), _link.WorldId, script);
+        RunRecord record = new(id, code, confirm, _link.NewStream(), _link.WorldId, script) { SaveId = _link.SaveId };
         Run run = new(this, record, _pipeline, _link, Seen, _settings.Journal, _settings);
         Notes notes = new(record, run);
         lock (_gate)

@@ -237,6 +237,21 @@ public sealed class GameLinkTests
     }
 
     [Fact]
+    public async Task TheSavesOwnIdIsReadBesideTheWorldId()
+    {
+        await using FakeGame game = HubGame();
+        await using GameLink link = new(new ClientOptions(game.Target));
+        IGameLink seam = link;
+        await link.CallAsync(new GameCall("read.clock", Json("{}")), default);
+
+        // A mod that sends no save_id: the world id stands in for it.
+        Assert.Equal("world-1", seam.SaveId);
+        await game.PushAsync("""{"type":"event","event":"world_changed","world":{"id":"world-2","save":"x","save_id":"s1","epoch":1}}""");
+        await Eventually(() => link.WorldId == "world-2");
+        Assert.Equal("s1", seam.SaveId);
+    }
+
+    [Fact]
     public async Task AWorldChangedRefusalIsPassedThrough()
     {
         await using FakeGame game = HubGame();

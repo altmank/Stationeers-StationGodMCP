@@ -12,6 +12,12 @@ public interface IGameLink
     /// <summary>The world id from the last welcome or world_changed; null while the game is unreachable.</summary>
     string? WorldId { get; }
 
+    /// <summary>
+    /// The id the running world's save keeps across loads (welcome.server.world.save_id): what a world script belongs to.
+    /// The world id where the mod sends none; null while the game is unreachable.
+    /// </summary>
+    string? SaveId => WorldId;
+
     /// <summary>Raised with the new world id (null: no world) when the world changes.</summary>
     event Action<string?>? WorldChanged;
 

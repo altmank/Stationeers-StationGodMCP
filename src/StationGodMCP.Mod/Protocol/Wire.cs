@@ -66,13 +66,17 @@ internal sealed class ServerFacts
     }
 }
 
-/// <summary>The world a connection reached: a random id new on every world load, the save's name, the epoch.</summary>
+/// <summary>
+/// The world a connection reached: a random id new on every world load, the save's name, the epoch, and the id the save
+/// itself keeps across loads (left out where the game has none).
+/// </summary>
 internal sealed class WorldFacts
 {
     internal static readonly WorldFacts None = new WorldFacts(string.Empty, null, 0);
 
-    internal WorldFacts(string id, string? save, long epoch)
+    internal WorldFacts(string id, string? save, long epoch, string? saveId = null)
     {
+        SaveId = saveId;
         Id = id;
         Save = save;
         Epoch = epoch;
@@ -82,6 +86,9 @@ internal sealed class WorldFacts
 
     [JsonProperty(NullValueHandling = NullValueHandling.Include)]
     public string? Save { get; }
+
+    [JsonProperty(NullValueHandling = NullValueHandling.Ignore)]
+    public string? SaveId { get; }
 
     public long Epoch { get; }
 }

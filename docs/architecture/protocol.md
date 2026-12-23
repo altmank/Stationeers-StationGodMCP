@@ -94,6 +94,8 @@ The `welcome` names the connection, the server it reached and the limits that ap
   world finishes loading: it is the world's identity across reconnects. `world.save` is the save's name where the game
   exposes one, for people to read; `world.epoch` is a counter of worlds left since the mod loaded and restarts with
   the game, so it is not an identity. `world.id` is empty while no world runs (the menu, a load in progress).
+  `world.save_id` is the id the game itself keeps in the save: the same after every load of it, so it names what lasts
+  with the save (the hub's world scripts), never what a call may act on. Left out where the game has none.
 - `catalogue`: `hash`, `methods` (the whats over every verb) and `protocol_methods`
   (`Protocol/Wire.cs:184-198`, `Pure/Catalogue/VerbDocument.cs:36-58`).
 - `limits`: `max_in_flight` and `max_in_flight_per_stream` (calls in flight on one stream, default 16), the same two

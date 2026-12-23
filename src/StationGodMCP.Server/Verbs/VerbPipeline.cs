@@ -55,6 +55,7 @@ public sealed partial class VerbPipeline
     private readonly HubCursors _cursors = new();
     private readonly Stopwatch _clock = Stopwatch.StartNew();
     private readonly Dictionary<long, string> _worlds = new();
+    private readonly Dictionary<long, string> _saveIds = new();
     private readonly Dictionary<long, Dictionary<object, DateTime>> _unsettled = new();
     private int _inFlight;
     private volatile SkewOf? _skew;
@@ -148,14 +149,16 @@ public sealed partial class VerbPipeline
         lock (_worlds)
         {
             _worlds.Remove(stream);
+            _saveIds.Remove(stream);
         }
     }
 
     /// <summary>
     /// Every call on the stream is made for this world (a run's, fixed at its start): once the link has left it, the
-    /// calls are refused world_changed unsent, even before the world change reaches the run.
+    /// calls are refused world_changed unsent, even before the world change reaches the run. saveId is that world's
+    /// lasting id, whose scripts the stream sees.
     /// </summary>
-    internal void PinWorld(long stream, string? world)
+    internal void PinWorld(long stream, string? world, string? saveId = null)
     {
         if (world == null)
         {
@@ -165,6 +168,18 @@ public sealed partial class VerbPipeline
         lock (_worlds)
         {
             _worlds[stream] = world;
+            if (saveId != null)
+            {
+                _saveIds[stream] = saveId;
+            }
+        }
+    }
+
+    private string? SaveIdOf(long stream)
+    {
+        lock (_worlds)
+        {
+            return _saveIds.GetValueOrDefault(stream);
         }
     }
 

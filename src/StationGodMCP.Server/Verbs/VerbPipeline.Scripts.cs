@@ -25,7 +25,7 @@ public sealed partial class VerbPipeline
         }
 
         ScriptStore store = _scripts;
-        string? world = WorldOf(call.Stream) ?? _link.WorldId;
+        string? world = SaveIdOf(call.Stream) ?? _link.SaveId;
         switch (what.Key)
         {
             case "write.script":
