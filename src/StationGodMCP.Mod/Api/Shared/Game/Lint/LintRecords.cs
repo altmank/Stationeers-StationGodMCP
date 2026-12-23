@@ -169,7 +169,8 @@ internal sealed class WorldSubject : LintSubject
         {
             if (cell is CellSubject subject && _world.Facts.RoomAt(subject.Large) == null)
             {
-                air = AtmosphericsController.World?.SampleGlobalAtmosphere(new WorldGrid(PieceShapes.Grid(subject.Large)));
+                air = AtmosphericsController.World?.SampleGlobalAtmosphere(
+                    new WorldGrid(PieceShapes.Grid(subject.Large)), allowCrewModules: true);
                 break;
             }
         }

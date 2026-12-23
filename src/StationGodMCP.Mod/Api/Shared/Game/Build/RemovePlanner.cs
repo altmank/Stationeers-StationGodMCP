@@ -568,7 +568,7 @@ internal static class RemovePlanner
             }
 
             Room? room = rooms?.GetRoom(cell);
-            Atmosphere? atmosphere = air.SampleGlobalAtmosphere(cell);
+            Atmosphere? atmosphere = air.SampleGlobalAtmosphere(cell, allowCrewModules: true);
             return new BurstPipe(pipe.ReferenceId, pipe.PrefabName, pipe.MaxPressure.ToDouble(),
                 room != null ? ClosedRooms.IdOf(room) : BurstPipe.Outdoors,
                 atmosphere != null ? atmosphere.PressureGassesAndLiquids.ToDouble() : 0.0);
@@ -824,7 +824,8 @@ internal static class RemovePlanner
         int high = 0;
         for (int index = 0; index < sides.Count; index++)
         {
-            Atmosphere? atmosphere = air.SampleGlobalAtmosphere(new WorldGrid(StructureSlots.GridOf(sides[index])));
+            Atmosphere? atmosphere = air.SampleGlobalAtmosphere(new WorldGrid(StructureSlots.GridOf(sides[index])),
+                allowCrewModules: true);
             pressures.Add(atmosphere != null ? atmosphere.PressureGassesAndLiquids.ToDouble() : 0.0);
             low = pressures[index] < pressures[low] ? index : low;
             high = pressures[index] > pressures[high] ? index : high;

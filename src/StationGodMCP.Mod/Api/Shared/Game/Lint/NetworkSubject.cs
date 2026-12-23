@@ -275,7 +275,9 @@ internal sealed class RoomSubject : LintSubject
 
     protected override LintValue Compute(string field)
     {
-        Atmosphere? air = First is WorldGrid grid ? AtmosphericsController.World?.SampleGlobalAtmosphere(grid) : null;
+        Atmosphere? air = First is WorldGrid grid
+            ? AtmosphericsController.World?.SampleGlobalAtmosphere(grid, allowCrewModules: true)
+            : null;
         switch (field)
         {
             case "id":

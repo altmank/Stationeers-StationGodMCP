@@ -73,7 +73,7 @@ internal sealed class AirSample
         double energy = 0.0;
         foreach (GridPoint cell in cells)
         {
-            AirSample sample = Of(air.SampleGlobalAtmosphere(new WorldGrid(StructureSlots.GridOf(cell))));
+            AirSample sample = Of(air.SampleGlobalAtmosphere(new WorldGrid(StructureSlots.GridOf(cell)), allowCrewModules: true));
             for (int index = 0; index < moles.Length; index++)
             {
                 moles[index] += sample.Moles[index];
