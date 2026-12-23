@@ -395,8 +395,7 @@ internal static class ConsoleBridge
 /// ConsoleWindow.Print(string, ConsoleColor, bool, bool, bool): on a batch-mode server, every console line, before
 /// the game timestamps it and writes it to the system console.
 /// </summary>
-[HarmonyPatch(typeof(ConsoleWindow), nameof(ConsoleWindow.Print),
-    new[] { typeof(string), typeof(ConsoleColor), typeof(bool), typeof(bool), typeof(bool) })]
+[HarmonyPatch(typeof(ConsoleWindow), nameof(ConsoleWindow.Print), new[] { typeof(string), typeof(ConsoleColor), typeof(bool), typeof(bool), typeof(bool) })]
 internal static class ConsoleBatchPrintPatch
 {
     /// <summary>Set once Harmony has prepared the prefix for its target.</summary>

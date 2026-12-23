@@ -269,7 +269,7 @@ internal static class DamageReadPatch
     private static void Postfix(IndestructableDamageState damageState) => WorldEvents.DamageChanged(damageState);
 }
 
-[HarmonyPatch(typeof(Pipe), nameof(Pipe.IsBurst), MethodType.Setter)]
+[HarmonyPatch(typeof(Pipe), "set_IsBurst")]
 internal static class PipeBurstPatch
 {
     [MethodImpl(MethodImplOptions.NoInlining)]
