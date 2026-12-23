@@ -246,7 +246,10 @@ internal sealed class GhostBoard
     /// <summary>Whether any ghost is of the prefab (a cheap check before Built).</summary>
     internal bool Holds(int prefabHash) => _ghosts.Exists(ghost => ghost.PrefabHash == prefabHash);
 
-    /// <summary>A mirror's step: the ghosts the host sent, the ids it took off; a reset empties the mirror first.</summary>
+    /// <summary>
+    /// A mirror's step: the ghosts the host sent, the ids it took off; a reset empties the mirror first. A changed ghost
+    /// goes last, and of an id sent twice the last counts. One pass: a large plan arrives whole in one frame.
+    /// </summary>
     internal void Apply(bool reset, IReadOnlyList<BoardGhost> added, IReadOnlyList<long> removed)
     {
         if (reset)
@@ -255,12 +258,22 @@ internal sealed class GhostBoard
         }
 
         HashSet<long> gone = new HashSet<long>(removed);
-        _ghosts.RemoveAll(ghost => gone.Contains(ghost.Id));
-        foreach (BoardGhost ghost in added)
+        Dictionary<long, int> last = new Dictionary<long, int>(added.Count);
+        for (int index = 0; index < added.Count; index++)
         {
-            _ghosts.RemoveAll(standing => standing.Id == ghost.Id);
-            _ghosts.Add(ghost);
-            _next = Math.Max(_next, ghost.Id + 1);
+            gone.Add(added[index].Id);
+            last[added[index].Id] = index;
+        }
+
+        _ghosts.RemoveAll(ghost => gone.Contains(ghost.Id));
+        for (int index = 0; index < added.Count; index++)
+        {
+            BoardGhost ghost = added[index];
+            if (last[ghost.Id] == index)
+            {
+                _ghosts.Add(ghost);
+                _next = Math.Max(_next, ghost.Id + 1);
+            }
         }
     }
 
