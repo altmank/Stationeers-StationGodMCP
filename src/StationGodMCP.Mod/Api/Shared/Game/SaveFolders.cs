@@ -17,13 +17,12 @@ namespace StationGodMCP.Api.Shared.Game;
 /// from the save's own metadata, not its folder. So the folder is taken from the save file the game loads
 /// (LoadHelper.LoadGame's path: the menu, the console's load and loadlatest, workshop saves) and, for a new world,
 /// from the folder its first save creates (SaveHelper.CreateSaveDirectory); the station name is the fallback. A
-/// clear-all outside a load (back to the menu, a new world) forgets the recorded folder.
+/// clear-all outside a load (back to the menu, also from a load that was cancelled or failed; a new world) forgets the
+/// recorded folder.
 /// </summary>
 internal static class SaveFolders
 {
-    private static string? _recorded;
-    private static string _recordedHow = "none";
-    private static bool _loading;
+    private static readonly SaveFolderState State = new SaveFolderState();
 
     /// <summary>The folder, or null when no world is loaded or none can be found.</summary>
     internal static string? Current => Resolve().Folder;
@@ -37,44 +36,33 @@ internal static class SaveFolders
     /// <summary>Every frame: a load is over once the world runs.</summary>
     internal static void Tick()
     {
-        if (_loading && GameManager.GameState == GameState.Running)
+        if (GameManager.GameState == GameState.Running)
         {
-            _loading = false;
+            State.Running();
         }
     }
 
-    internal static void Loaded(string? savePath)
-    {
-        _recorded = SaveFolderRule.StationFolderOf(savePath);
-        _recordedHow = "loaded save";
-        _loading = true;
-    }
+    internal static void Loaded(string? savePath) => State.Loaded(SaveFolderRule.StationFolderOf(savePath));
+
+    internal static void Left() => State.Left();
 
     internal static void Created(DirectoryInfo? folder)
     {
         GameState state = GameManager.GameState;
         if (folder != null && (state == GameState.Running || state == GameState.Paused))
         {
-            _recorded = folder.FullName;
-            _recordedHow = "new save";
+            State.Created(folder.FullName);
             GhostBoardStore.SaveFolderCreated(folder.FullName);
         }
     }
 
-    internal static void Cleared()
-    {
-        if (!_loading)
-        {
-            _recorded = null;
-            _recordedHow = "none";
-        }
-    }
+    internal static void Cleared() => State.Cleared();
 
     private static (string? Folder, string How) Resolve()
     {
-        if (_recorded != null)
+        if (State.Folder != null)
         {
-            return (_recorded, _recordedHow);
+            return (State.Folder, State.How);
         }
 
         XmlSaveLoad? saves = XmlSaveLoad.Instance;
@@ -90,6 +78,13 @@ internal static class LoadGameFolderPatch
 {
     [MethodImpl(MethodImplOptions.NoInlining)]
     private static void Prefix(string path) => SaveFolders.Loaded(path);
+}
+
+[HarmonyPatch(typeof(GameManager), nameof(GameManager.LeaveGame))]
+internal static class LeaveGameFolderPatch
+{
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    private static void Prefix() => SaveFolders.Left();
 }
 
 [HarmonyPatch(typeof(SaveHelper), nameof(SaveHelper.CreateSaveDirectory))]
