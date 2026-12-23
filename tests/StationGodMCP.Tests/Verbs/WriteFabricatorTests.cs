@@ -120,6 +120,16 @@ public sealed class WriteFabricatorTests
     }
 
     [Fact]
+    public void AVaultDepositCopiesTheIngotsReagentsBeforeItScalesThem()
+    {
+        // The part of an ingot left over keeps its mixture: scaled in place, it would hold a hundred times too much.
+        string source = File.ReadAllText(Path.GetFullPath(Path.Combine(VerbCatalogue.SourceRoot, "..", "..", "src",
+            "StationGodMCP.Mod", "Api", "Shared", "Game", "VaultMoves.cs")));
+        Assert.DoesNotContain("CreatedReagentMixture *", source);
+        Assert.Contains("new ReagentMixture(((Ingot)Item).CreatedReagentMixture) * Quantity", source);
+    }
+
+    [Fact]
     public void BusyReasonsAreCheckedInOrder()
     {
         Assert.Equal("making", FabricateRule.BusyReason(true, true, "1"));

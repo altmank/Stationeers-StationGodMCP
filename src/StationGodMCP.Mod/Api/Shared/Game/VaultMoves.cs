@@ -232,7 +232,8 @@ internal sealed class DepositPlan
         }
         else
         {
-            store.Ingots.Add(((Ingot)Item).CreatedReagentMixture * Quantity);
+            // A copy: * changes its left side in place, and what is left of the ingot keeps its mixture.
+            store.Ingots.Add(new ReagentMixture(((Ingot)Item).CreatedReagentMixture) * Quantity);
         }
 
         if (IsWhole)
