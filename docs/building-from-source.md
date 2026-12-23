@@ -79,6 +79,12 @@ For maintainers and anyone who wants to build the mod themselves.
 dotnet test .\tests\StationGodMCP.Tests
 ```
 
+```powershell
+python -m unittest discover -s clients/python/tests          # the Python client
+python clients/python/generate_catalogue.py --check          # its verb layer fits the catalogue
+python tools/tests/check_package.py                          # versions, Workshop limits, line endings
+```
+
 The tests compile the mod's game-free code (`Pure`, `Api\Shared`, `Api\Views`) and check the route planners, guards,
 forecasts, rotation maths and every tool's reply shape. They need no game.
 
@@ -87,6 +93,27 @@ lines match the declared reply shapes; every error code the mod uses is in `_err
 the generated files under `generated/verbs` and the mod's option classes are current; the size targets hold; and no
 old tool or option name survives in the help. At run time the option check refuses a what or an option a call does
 not belong to, in verb names with the nearest valid names.
+
+## On Linux
+
+`modsystem.json` says how LU's ModSystem builds, checks and packs the mod on Linux. With `-p:StationGodPackage=true` the
+build leaves the DLL and the portable sidecar's archive under `bin/Release` for the package;
+`-p:StationGodPackageWindows=true` adds the self-contained Windows sidecar.
+
+What is not checked there:
+
+- **Tests marked `[Trait("Needs", "Windows")]`** (left out with `--filter Needs!=Windows`). Nearly all of them talk
+  through the mod's Windows named pipe (`Protocol/NativePipe.cs`, kernel32.dll): calls on the wire, streaming,
+  subscriptions, resuming. One needs a Windows path, one a locked file. Run the whole test project on Windows before a
+  release that touches `Protocol/`.
+- **The PowerShell tools' own tests:** `tools/test-rigvm-host.ps1`, `tools/test-working-eol.ps1`,
+  `tools/tests/test-release-order.ps1`, and the check that no script function is named after a PowerShell alias.
+  `tools/tests/check_package.py` does what `working-eol.ps1` does.
+- **Everything that needs the running game.**
+
+The package made there has no `StationGodMCP.Server-win-x64.zip` until the packages
+`Microsoft.NETCore.App.Runtime.win-x64` and `Microsoft.NETCore.App.Host.win-x64` are in ModSystem's NuGet store. The
+check before a version is made (`check_package.py --version`) stays red until the package has it.
 
 ## How the mod is put together
 

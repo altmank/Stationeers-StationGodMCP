@@ -1,6 +1,7 @@
 """How a failed call is written back: short calls whole, long values and long calls cut."""
 import unittest
 
+import _support  # noqa: F401 - puts the package on sys.path, also when run from the repo's root
 from sg._calls import CALL_LIMIT, call_text
 
 

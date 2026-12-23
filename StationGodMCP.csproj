@@ -69,9 +69,66 @@
     <Reference Include="Unity.TextMeshPro" HintPath="$(ManagedPath)\Unity.TextMeshPro.dll" Private="false" />
   </ItemGroup>
 
-  <Target Name="CopyPluginToModRoot" AfterTargets="Build">
+  <!-- -p:StationGodPackage=true (modsystem.json): what the package takes from a build lies in $(OutDir): the DLL, and the
+       portable sidecar as an archive. build.ps1 makes the same package its own way and does not set this. -->
+  <Target Name="CopyPluginToModRoot" AfterTargets="Build" Condition="'$(StationGodPackage)' != 'true'">
     <Copy SourceFiles="$(TargetPath)" DestinationFolder="$(MSBuildProjectDirectory)" />
     <!-- LaunchPad scans enabled mod directories recursively. Keep one loadable mod DLL. -->
     <Delete Files="$(TargetPath);$(IntermediateOutputPath)$(TargetFileName)" />
   </Target>
+
+  <!-- StationGodPackageWindows=true adds the self-contained Windows sidecar, which needs the packages
+       Microsoft.NETCore.App.Runtime.win-x64 and Microsoft.NETCore.App.Host.win-x64 where NuGet looks. -->
+  <ItemGroup Condition="'$(StationGodPackage)' == 'true'">
+    <SidecarKind Include="portable" Publish="SelfContained=false;UseAppHost=false" />
+    <SidecarKind Include="win-x64" Publish="RuntimeIdentifier=win-x64;SelfContained=true;PublishSingleFile=true"
+                 Condition="'$(StationGodPackageWindows)' == 'true'" />
+  </ItemGroup>
+  <Target Name="PackSidecar" AfterTargets="Build" Condition="'$(StationGodPackage)' == 'true'"
+          Inputs="@(SidecarKind)" Outputs="%(SidecarKind.Identity).never">
+    <PropertyGroup>
+      <SidecarProject>$(MSBuildProjectDirectory)/src/StationGodMCP.Server/StationGodMCP.Server.csproj</SidecarProject>
+      <SidecarWork>$(MSBuildProjectDirectory)/obj/sidecar/%(SidecarKind.Identity)/</SidecarWork>
+      <!-- NoWarn, OutputPath and the like of this build are not the sidecar's (RemoveProperties below). -->
+      <SidecarProperties>Configuration=$(Configuration);StationGodServerRoot=$(SidecarWork)build;PublishDir=$(SidecarWork)publish/;DebugType=None;DebugSymbols=false;%(SidecarKind.Publish)</SidecarProperties>
+      <SidecarNotOurs>OutputPath;OutDir;_CommandLineDefinedOutputPath;StationGodPackage;StationGodPackageWindows</SidecarNotOurs>
+    </PropertyGroup>
+    <RemoveDir Directories="$(SidecarWork)" />
+    <MSBuild Projects="$(SidecarProject)" Targets="Restore" RemoveProperties="$(SidecarNotOurs)"
+             Properties="$(SidecarProperties);MSBuildRestoreSessionId=$([System.Guid]::NewGuid())" />
+    <MSBuild Projects="$(SidecarProject)" Targets="Publish" RemoveProperties="$(SidecarNotOurs)" Properties="$(SidecarProperties)" />
+    <Copy SourceFiles="Sidecar/README.txt" DestinationFolder="$(SidecarWork)publish" />
+    <ZipSameBytes Folder="$(SidecarWork)publish" Archive="$(OutDir)StationGodMCP.Server-%(SidecarKind.Identity).zip" />
+  </Target>
+
+  <!-- The ZipDirectory task writes the files' times and takes them in the folder's own order, so two builds of one commit would
+       differ. Here: sorted by name, one fixed time. -->
+  <UsingTask TaskName="ZipSameBytes" TaskFactory="RoslynCodeTaskFactory" AssemblyFile="$(MSBuildToolsPath)/Microsoft.Build.Tasks.Core.dll">
+    <ParameterGroup>
+      <Folder ParameterType="System.String" Required="true" />
+      <Archive ParameterType="System.String" Required="true" />
+    </ParameterGroup>
+    <Task>
+      <Using Namespace="System.IO" />
+      <Using Namespace="System.IO.Compression" />
+      <Code Type="Fragment" Language="cs"><![CDATA[
+        string root = Path.GetFullPath(Folder).TrimEnd('/', '\\') + Path.DirectorySeparatorChar;
+        string[] files = Directory.GetFiles(root, "*", SearchOption.AllDirectories);
+        Array.Sort(files, StringComparer.Ordinal);
+        if (files.Length == 0) { Log.LogError("nothing to pack in " + root); return false; }
+        Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(Archive)));
+        using (FileStream made = File.Create(Archive))
+        using (ZipArchive zip = new ZipArchive(made, ZipArchiveMode.Create))
+        {
+            foreach (string file in files)
+            {
+                ZipArchiveEntry entry = zip.CreateEntry(file.Substring(root.Length).Replace('\\', '/'), CompressionLevel.Optimal);
+                entry.LastWriteTime = new DateTimeOffset(2020, 1, 1, 0, 0, 0, TimeSpan.Zero);
+                using (Stream to = entry.Open())
+                using (FileStream from = File.OpenRead(file)) { from.CopyTo(to); }
+            }
+        }
+      ]]></Code>
+    </Task>
+  </UsingTask>
 </Project>
