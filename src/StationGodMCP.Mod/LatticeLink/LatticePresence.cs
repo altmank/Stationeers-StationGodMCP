@@ -78,6 +78,10 @@ internal static class LatticePresence
     [MethodImpl(MethodImplOptions.NoInlining)]
     private static void DetachBoard() => LatticeBoard.Detach();
 
+    /// <summary>LatticeBoard.ShowBoard; only while Running (a system attached later starts in the switch's state).</summary>
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    internal static void ShowBoard(bool visible) => LatticeBoard.ShowBoard(visible);
+
     /// <summary>LatticeBoard.Place; only while Running.</summary>
     [MethodImpl(MethodImplOptions.NoInlining)]
     internal static List<BoardGhost> Place(IReadOnlyList<GhostPlacement> placements, GhostSource source, ulong? client,

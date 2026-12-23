@@ -57,6 +57,39 @@ public sealed class LatticeLooksTests
         Assert.Equal(L.Option.Some<L.Paint>(new L.Paint.GhostTint(L.LibraryPalette.Planned)), agentLook.Resolved.FillPaint);
     }
 
+    // Ctrl+H said "Ghosts hidden." while Lattice went on drawing them: the hiding layer takes every maker's ghosts out of
+    // the picture and out of picking, and gives them back.
+    [Fact]
+    public void TheHidingLayerHidesEveryGhostWhileItIsOn()
+    {
+        using TestWorld world = Start();
+        L.IGhostSystem system = world.System;
+        Assert.True(system.Styles.Add(LatticeLooks.Layer).TryGet(out L.IStyleLayer _));
+        Assert.True(system.Styles.Add(LatticeLooks.HidingLayer(false)).TryGet(out L.IStyleLayer hiding));
+        L.GhostId agent = Place(world, LatticeNames.Agent, LatticeNames.AgentMaker, new Vec3(1, 1, 1));
+        L.GhostId player = Place(world, new L.Actor.Player(new L.ClientId(1)), LatticeNames.PlayerMaker, new Vec3(3, 1, 1));
+
+        foreach (bool hidden in new[] { false, true, false })
+        {
+            if (hidden)
+            {
+                hiding.Enable();
+            }
+            else
+            {
+                hiding.Disable();
+            }
+
+            Assert.True(world.Settle().TryGet(out int _));
+            foreach (L.GhostId ghost in new[] { agent, player })
+            {
+                L.Style look = Story(system, ghost).Resolved;
+                Assert.Equal(hidden, look.Presence == L.Option.Some(L.Presence.Hidden));
+                Assert.Equal(hidden, look.Pickable == L.Option.Some(L.Pickable.No));
+            }
+        }
+    }
+
     // A look kept on the ghost (stationgod/style) is drawn by its own layer: a preset's fill, see-through off, and a
     // placement whose plan had problems pulsing red over the agent's violet.
     [Fact]

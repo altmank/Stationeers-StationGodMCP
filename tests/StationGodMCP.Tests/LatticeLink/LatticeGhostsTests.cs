@@ -208,6 +208,16 @@ public sealed class LatticeIsolationTests
         Assert.True(board < branch.IndexOf(" Ghosts.Tick();", StringComparison.Ordinal));
     }
 
+    // Ctrl+H and the menu's switch: Lattice draws the ghosts when it runs, so it must be told too.
+    [Fact]
+    public void TheShowGhostsSwitchReachesLattice()
+    {
+        string controls = Source("Api", "Shared", "Game", "GhostControls.cs");
+
+        Assert.Contains("LatticePresence.ShowBoard(", controls);
+        Assert.Single(System.Text.RegularExpressions.Regex.Matches(controls, @"Ghosts\.BoardVisible = "));
+    }
+
     private static string Source(params string[] path) => System.IO.File.ReadAllText(System.IO.Path.Combine(
         StationGodMCP.Tests.CatalogueChecks.CatalogueFiles.RepositoryRoot(), "src", "StationGodMCP.Mod",
         System.IO.Path.Combine(path)));
