@@ -122,7 +122,7 @@
     },
     {
       "name": "built mod",
-      "proves": "Every game method and field the built mod names is in this game, and it loads without Lattice.",
+      "proves": "Every game method and field the built mod names is in this game, and none of its classes has a field, base type or interface of Lattice's, which would stop it from loading in a game without Lattice. It is read, not loaded.",
       "run": [
         "python3",
         "-I",

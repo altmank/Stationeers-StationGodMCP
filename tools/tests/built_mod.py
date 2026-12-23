@@ -1,4 +1,5 @@
-"""The tests that read the built StationGodMCP.dll: every game member it names is in this game, and it loads without Lattice.
+"""The tests that read the built StationGodMCP.dll: every game member it names is in this game, and none of its classes
+has a field, base type or interface of Lattice's, which would stop it from loading without Lattice. It is read, not loaded.
 
     python3 -I tools/tests/built_mod.py <StationGodMCP.dll> <what dotnet test takes...>
 

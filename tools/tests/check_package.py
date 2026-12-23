@@ -46,13 +46,15 @@ for tag in ('Description', 'ChangeLog'):
 # The PDB holds each source file's hash and lint-rules.json is built in: other line endings give another DLL (P47).
 wrong = []
 listed = subprocess.run(['git', 'ls-files', '--eol'], capture_output=True, text=True)
-for line in listed.stdout.splitlines() if listed.returncode == 0 else ():
+lines = listed.stdout.splitlines() if listed.returncode == 0 else []
+need(lines, f'git lists the files whose line endings are looked at: {len(lines)} {listed.stderr.strip()}')
+for line in lines:
     kind, _, path = line.partition('\t')
     here = re.search(r'\bw/(\S+)', kind)
     if here and (re.search(r'\beol=lf\b', kind) and here[1] in ('crlf', 'mixed')
                  or re.search(r'\beol=crlf\b', kind) and here[1] in ('lf', 'mixed')):
         wrong.append(path)
-need(not wrong, f'line endings are what .gitattributes asks for {wrong[:10] or ""}')
+need(lines and not wrong, f'line endings are what .gitattributes asks for {wrong[:10] or ""}')
 
 if '--version' in sys.argv[1:]:
     packed = {entry['to'] for entry in json.loads(text('modsystem.json'))['package']}
