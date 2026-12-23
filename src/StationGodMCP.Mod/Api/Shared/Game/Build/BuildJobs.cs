@@ -248,6 +248,8 @@ internal sealed class BuildApplying : HeldTickJob
         new BuildJobView(Id, _work.Tool, "stopped", _work.Preflight,
             new BuildJobResult(_finalCheck, _log, new List<BuildCheckView>(), error));
 
+    internal override bool WaitsOutSave => true;
+
     internal override JobStep Step(double untilMs)
     {
         bool done;
@@ -299,6 +301,8 @@ internal sealed class BuildSettling : HeldTickJob
     internal override object Failed(ErrorView error) =>
         new BuildJobView(Id, _work.Tool, "applied_unchecked", _work.Preflight,
             new BuildJobResult(_finalCheck, _log, new List<BuildCheckView>(), error));
+
+    internal override bool WaitsOutSave => true;
 
     internal override JobStep Step(double untilMs)
     {

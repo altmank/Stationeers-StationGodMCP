@@ -89,6 +89,22 @@ public sealed class WorldAndThreadHygieneTests
             call => call.Expression.ToString() == "ReleaseTick");
     }
 
+    [Theory]
+    [InlineData("Runs/RunJobs.cs", "RunAwaitingRemovals")]
+    [InlineData("Runs/RunJobs.cs", "RunBuilding")]
+    [InlineData("Runs/RunJobs.cs", "RunAwaitingCheck")]
+    [InlineData("Upgrades/UpgradeJobs.cs", "Swapping")]
+    [InlineData("Upgrades/UpgradeJobs.cs", "AwaitingCheck")]
+    [InlineData("Build/BuildJobs.cs", "BuildApplying")]
+    [InlineData("Build/BuildJobs.cs", "BuildSettling")]
+    public void AJobThatChangesPipesWaitsOutASave(string file, string state)
+    {
+        PropertyDeclarationSyntax? waits = Class("Api/Shared/Game/" + file, state).Members
+            .OfType<PropertyDeclarationSyntax>().SingleOrDefault(property => property.Identifier.Text == "WaitsOutSave");
+
+        Assert.Equal("true", waits?.ExpressionBody?.Expression.ToString());
+    }
+
     [Fact]
     public void TheStatePacketCountIsReadAndWrittenAtomically()
     {

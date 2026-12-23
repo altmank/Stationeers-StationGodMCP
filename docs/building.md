@@ -29,7 +29,8 @@ This applies to every tool that changes the world: the `build`, `swap` and `remo
    makes every change in one frame, and checks the result the next frame before letting the tick go. No power,
    atmospherics or logic tick ever sees a half-built network. Players see a brief pause. On a server with players
    connected, each step of the job waits until the game has sent the step before it to them (a twentieth to a tenth
-   of a second a step), so every player's game ends with the same networks as the server's.
+   of a second a step), so every player's game ends with the same networks as the server's. A save that starts in the
+   middle of a run that builds, swaps or removes is waited out: the run goes on once the save has ended.
 4. **Poll** with `inspect {what: "job", id: "<job id>"}` until the status is final:
 
    | Status | Meaning |
@@ -382,7 +383,7 @@ mole. Every job that can change pipe networks (`build pipe`, `remove pipe`, `swa
 | `old_ghosts` | Pipeless networks that already held the same gas before the job: not its doing, left as they are. |
 | `orphans` | Networks the game no longer lists that pipes still name (`network_id`, `pipes`, `mol`, `energy_j`, `volume_l`). Nothing simulates them and their gas counts where it sits, so a copy of gas the game already moved shows as gas that appeared. Any fails the check. |
 | `old_orphans` | Such networks that were there before the job: not its doing, left as they are. |
-| `checked` | False only when a save took the game tick before the check. |
+| `checked` | False only when a save took the game tick before the job had ended: the ticks it let run changed the contents, so there is nothing to compare with. The job then ends `applied_unchecked`. |
 
 **Gas hold.** A job that ends `gas_lost` holds pipe jobs: every later real run that touches a pipe network
 (`build pipe`, `remove pipe`, `swap pipe`, `undo`, and a `build structure` /

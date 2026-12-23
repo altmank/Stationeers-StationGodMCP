@@ -149,7 +149,8 @@ internal abstract class JobGas
         internal override IEnumerable<object?> Closing(string jobId, Answer<GasCheckView?> answer)
         {
             answer.Value = Unchecked();
-            if (!PipeGasQueue.CanRun())
+            // Ticks that ran since the reading before the job moved gas of their own: nothing to compare with.
+            if (!PipeGasQueue.CanRun() || HeldTickJobs.TickRetaken)
             {
                 yield break;
             }
@@ -162,7 +163,7 @@ internal abstract class JobGas
             }
 
             PipeGasReading? after = reading.Value;
-            if (after == null)
+            if (after == null || HeldTickJobs.TickRetaken)
             {
                 yield break;
             }
@@ -183,7 +184,7 @@ internal abstract class JobGas
                 }
 
                 after = reading.Value;
-                if (after == null)
+                if (after == null || HeldTickJobs.TickRetaken)
                 {
                     yield break;
                 }
@@ -198,7 +199,7 @@ internal abstract class JobGas
                     }
 
                     after = reading.Value;
-                    if (after == null)
+                    if (after == null || HeldTickJobs.TickRetaken)
                     {
                         yield break;
                     }
@@ -219,7 +220,7 @@ internal abstract class JobGas
         }
 
         private static GasCheckView Unchecked() =>
-            GasCheckView.Unchecked("The contents were not checked: a save took the game tick before the check could run.");
+            GasCheckView.Unchecked("The contents were not checked: a save took the game tick before the job had ended.");
 
         // The pressure a network would hold with these contents in its volume (GasSnapshot: the game's own formula).
         private static double PressureKpa(NetworkGas network, GasMix contents) =>
