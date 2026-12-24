@@ -15,6 +15,7 @@
     "needs_game": true,
     "properties": {
       "StationGodPackage": "true",
+      "StationGodPackageWindows": "true",
       "SourceRevisionId": "{commit}"
     },
     "dev_properties": {}
@@ -44,6 +45,10 @@
     {
       "from_build": "StationGodMCP.Server-portable.zip",
       "to": "Sidecar/StationGodMCP.Server-portable.zip"
+    },
+    {
+      "from_build": "StationGodMCP.Server-win-x64.zip",
+      "to": "Sidecar/StationGodMCP.Server-win-x64.zip"
     },
     {
       "from_build": "StationGodMCP.dll",
@@ -99,6 +104,7 @@
         "Release",
         "--nologo",
         "-p:StationGodPackage=true",
+        "-p:StationGodPackageWindows=true",
         "-p:LatticeApiDir={Lattice}/artifacts/Release/Lattice"
       ],
       "minutes": 5
