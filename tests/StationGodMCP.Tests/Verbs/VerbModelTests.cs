@@ -24,7 +24,7 @@ public sealed class VerbModelTests
 {
     // The identity of the committed catalogue/verbs/*.json: the hash every reader of those bytes must announce,
     // whatever line endings its own copy of them carries.
-    private const string CommittedHash = "sha256:d00134f7c729e33cc9611e4fe88818f9133d938e6123d70c8b311205f4c5856c";
+    private const string CommittedHash = "sha256:7d27e9b8265247da30add5393bbac25c4b20e647e4a74545b6a2223a593ca997";
 
     [Fact]
     public void TheModAndTheClientComputeTheSameHashFromTheirOwnEmbeds()

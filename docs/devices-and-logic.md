@@ -21,7 +21,7 @@ memory, but for any device in the world at once and without a chip.
 | --- | --- | --- |
 | `find device` | Every device in the world, or on one gateway's networks. | `name`, `prefab`, `gateway` |
 | `inspect device` | One device and every logic type it can read or write; for a rocket's device its rocket, for an umbilical its pairing, for a Logic Rocket Uplink its downlink (see *Rockets and umbilicals*). `include: ["interactables"]` lists its switches and buttons, for `write interact` (since 2.23.0). | `id`, `include: ["logic_types", "interactables"]` |
-| `write interact` | Press a thing's switch or button as the player does (since 2.23.0; see *Pressing a switch*). | `id`, `interactable`, `state`, `hand`, `force` (a cheat) |
+| `write interact` | Press a thing's switch or button as the player does (since 2.23.0; see *Pressing a switch*). | `id`, `interactable`, `state`, `hand`, `force` (a cheat), `allow`, `as_player` (another player: a cheat) |
 | `write uplink` | Point a Logic Rocket Uplink at a downlink, as a screwdriver would. | `id`, `downlink` |
 | `read logic` | Read one logic value. | `id`, `logic` |
 | `write logic` | Write one logic value; the reply reads it back at once (`current_value`). | `id`, `logic`, `value` |
@@ -48,7 +48,8 @@ memory, but for any device in the world at once and without a chip.
 ## Pressing a switch
 
 `write interact` (since 2.23.0) presses a switch or button the way the player's click does, so a thing with no logic
-type for it can be used too.
+type for it can be used too. It is off until the host switches on *Agents may press switches and click windows* in the
+mod's settings (section `Agents`); until then every press answers `presses_off`.
 
 ```json
 { "what": "interact", "id": "4860097", "interactable": "OnOff" }
@@ -57,7 +58,11 @@ type for it can be used too.
 - `interactable` is a name or an index from `inspect device` with `include: ["interactables"]`; an unknown one answers
   `interactable_not_found` with the names there are. `state` leaves it in that state instead of what a click does.
 - The player must be within 3 m, measured from the eye (`out_of_range` otherwise): `move player {to, stand}` puts them
-  there. `force: true` presses from further away and is a cheat.
+  there. Something between the eye and the switch answers `press_blocked` and names it. `force: true` presses from
+  further away and through walls, and is a cheat.
+- `as_player` with another player than the call's own (you, or the only one on a server) is a cheat.
+- `allow: ["danger"]` is needed to light a grenade, dynamite or a flare, to arm or set off a charge, to open a gas
+  canister or raise a portable tank's outlet, and to open a helmet or mask someone wears (`press_dangerous` otherwise).
 - The game is asked first; when it says no, `not_accepted` carries its own reason and nothing is pressed.
 - `hand: "held"` presses with what the player holds. Host only.
 

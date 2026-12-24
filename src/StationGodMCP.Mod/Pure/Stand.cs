@@ -242,16 +242,22 @@ internal abstract record PressDecision
 internal enum PressRefusal
 {
     OutOfRange,
+    Blocked,
     NotAccepted
 }
 
 /// <summary>What the game's dry run (InteractWith with doAction false) answered.</summary>
 internal sealed record DryPress(bool Accepted, string? Text);
 
-/// <summary>The rule for write interact: reach first (unless forced), then the game's own answer to the dry press.</summary>
+/// <summary>
+/// The rule for a press on a thing: reach, then nothing between (both unless forced), then the game's own answer to the
+/// dry press.
+/// </summary>
 internal static class PressRule
 {
-    internal static PressDecision Decide(double eyeToThingM, bool force, double reachM, Func<DryPress> dryRun)
+    /// <param name="between">What stands between the eye and the switch, by name; null when nothing does.</param>
+    internal static PressDecision Decide(double eyeToThingM, bool force, double reachM, Func<string?> between,
+        Func<DryPress> dryRun)
     {
         if (!force && eyeToThingM > reachM)
         {
@@ -259,6 +265,13 @@ internal static class PressRule
                 $"The player's eye is {eyeToThingM.ToString("0.0", CultureInfo.InvariantCulture)} m from the thing; " +
                 $"a press reaches {reachM.ToString("0.#", CultureInfo.InvariantCulture)} m. move player {{to, stand}} " +
                 "puts the player in reach; force: true presses anyway.");
+        }
+
+        if (!force && between() is { } blocker)
+        {
+            return new PressDecision.WouldRefuse(PressRefusal.Blocked,
+                $"{blocker} is between the player's eye and the switch. move player {{to, stand}} puts the player where " +
+                "nothing is in the way.");
         }
 
         DryPress dry = dryRun();

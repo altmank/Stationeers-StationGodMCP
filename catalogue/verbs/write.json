@@ -555,14 +555,20 @@
         },
         "force": {
           "schema": {"type": "boolean"},
-          "description": "Press from out of reach. Cheat.",
+          "description": "Press from out of reach or through a wall. Cheat.",
           "default": "false",
           "x-script": "same"
         },
-        "as_player": {"use": "as_player"}
+        "allow": {
+          "use": "allow",
+          "schema": {"type": "array", "items": {"type": "string", "enum": ["danger"]}},
+          "description": "danger: a press that lights a grenade, dynamite or flare, arms or sets off a charge, lets a canister's or tank's gas out, or opens a worn helmet."
+        },
+        "as_player": {"use": "as_player", "description": "The player who presses. Another than your own is a cheat."}
       },
       "text": [
-        "The game is asked first whether the press works (not_accepted gives its own text); then it is made. Out of reach (3 m from the eye) is out_of_range: move player {to, stand} first."
+        "Only with the host's setting \"Agents may press switches and click windows\" on (presses_off).",
+        "The game is asked first whether the press works (not_accepted gives its own text); then it is made. Out of reach (3 m from the eye) is out_of_range, a wall between press_blocked: move player {to, stand} first."
       ],
       "example": {"id": "4860097", "interactable": "OnOff"},
       "x-cost": {"class": "instant", "growth": "by-id"},

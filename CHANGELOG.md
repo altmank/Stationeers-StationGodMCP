@@ -11,7 +11,7 @@ For game 0.2.6437. That update changed a function 2.22.0 calls, so part of 2.22.
 **New**
 
 - `move player` can stand you within reach of a thing, clear of other things and on a floor, also below a switch high on a wall.
-- `write interact` presses a thing's switch or button as you would; `inspect device` lists them.
+- `write interact` presses a thing's switch or button as you would; `inspect device` lists them. It is off until you, the host, switch on "Agents may press switches and click windows" in the mod's settings. The agent presses only what you could reach: within 3 m and not through a wall. Pressing as another player is a cheat. To light a grenade, set off a charge, open a gas canister or open a helmet someone wears, the agent must ask for that by name (`allow: ["danger"]`).
 - `write needs` sets a player's food, water and waste (a cheat); `inspect player` shows the waste level.
 
 **Fixed: things that were lost**

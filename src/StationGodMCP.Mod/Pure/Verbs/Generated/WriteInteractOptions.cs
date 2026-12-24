@@ -19,6 +19,7 @@ internal sealed class WriteInteractOptions
         new OptionSpec("state", "{\"type\":\"integer\"}"),
         new OptionSpec("hand", "{\"type\":\"string\",\"enum\":[\"empty\",\"held\"]}", false, "empty"),
         new OptionSpec("force", "{\"type\":\"boolean\"}", false, "false"),
+        new OptionSpec("allow", "{\"type\":\"array\",\"items\":{\"type\":\"string\",\"enum\":[\"danger\"]}}"),
         new OptionSpec("as_player", "{\"type\":\"string\"}"));
 
     internal Selector Selector { get; private set; } = Selector.None;
@@ -33,6 +34,8 @@ internal sealed class WriteInteractOptions
 
     internal bool? Force { get; private set; }
 
+    internal IReadOnlyList<string>? Allow { get; private set; }
+
     internal string? AsPlayer { get; private set; }
 
     internal static WriteInteractOptions Bind(OptionReader options) => new WriteInteractOptions
@@ -43,6 +46,7 @@ internal sealed class WriteInteractOptions
         State = options.Integer("state"),
         Hand = options.Text("hand") ?? options.DefaultText("hand"),
         Force = options.Flag("force") ?? options.DefaultFlag("force"),
+        Allow = options.Words("allow"),
         AsPlayer = options.Text("as_player"),
     };
 }

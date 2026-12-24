@@ -354,7 +354,7 @@
           "gateway": {"type": "string"},
           "allow": {
             "type": "array",
-            "items": {"enum": ["lint", "off_network", "out_of_range"]},
+            "items": {"enum": ["lint", "off_network", "danger", "out_of_range"]},
             "description": "lint: pass a lint problem."
           },
           "confirm": {"type": "boolean"},

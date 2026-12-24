@@ -226,7 +226,7 @@ public sealed class StandTests
     [Fact]
     public void ACloseAcceptedPressWouldAccept()
     {
-        Assert.IsType<PressDecision.WouldAccept>(PressRule.Decide(1.0, false, 3.0, () => new DryPress(true, null)));
+        Assert.IsType<PressDecision.WouldAccept>(PressRule.Decide(1.0, false, 3.0, Clear, () => new DryPress(true, null)));
     }
 
     [Fact]
@@ -234,7 +234,7 @@ public sealed class StandTests
     {
         bool asked = false;
 
-        PressDecision decision = PressRule.Decide(10.0, false, 3.0, () =>
+        PressDecision decision = PressRule.Decide(10.0, false, 3.0, Clear, () =>
         {
             asked = true;
             return new DryPress(true, null);
@@ -247,10 +247,10 @@ public sealed class StandTests
     [Fact]
     public void ForceSkipsTheReachCheckButNotTheGamesAnswer()
     {
-        Assert.IsType<PressDecision.WouldAccept>(PressRule.Decide(10.0, true, 3.0, () => new DryPress(true, null)));
+        Assert.IsType<PressDecision.WouldAccept>(PressRule.Decide(10.0, true, 3.0, Clear, () => new DryPress(true, null)));
 
         PressDecision.WouldRefuse refused = Assert.IsType<PressDecision.WouldRefuse>(
-            PressRule.Decide(10.0, true, 3.0, () => new DryPress(false, "Device is locked\n")));
+            PressRule.Decide(10.0, true, 3.0, Clear, () => new DryPress(false, "Device is locked\n")));
         Assert.Equal(PressRefusal.NotAccepted, refused.Kind);
         Assert.Equal("Device is locked", refused.Message);
     }
@@ -259,10 +259,29 @@ public sealed class StandTests
     public void ARefusalWithNoTextStillSaysSo()
     {
         PressDecision.WouldRefuse refused = Assert.IsType<PressDecision.WouldRefuse>(
-            PressRule.Decide(1.0, false, 3.0, () => new DryPress(false, " ")));
+            PressRule.Decide(1.0, false, 3.0, Clear, () => new DryPress(false, " ")));
 
         Assert.Contains("no reason", refused.Message);
     }
+
+    [Fact]
+    public void AWallBetweenRefusesThePressByNameAndTheGameIsNeverAsked()
+    {
+        PressDecision.WouldRefuse refused = Assert.IsType<PressDecision.WouldRefuse>(
+            PressRule.Decide(1.0, false, 3.0, () => "Iron Wall", () => throw new Xunit.Sdk.XunitException("asked")));
+
+        Assert.Equal(PressRefusal.Blocked, refused.Kind);
+        Assert.Contains("Iron Wall", refused.Message);
+    }
+
+    [Fact]
+    public void ForcePressesThroughAWallSinceItIsACheat()
+    {
+        Assert.IsType<PressDecision.WouldAccept>(
+            PressRule.Decide(1.0, true, 3.0, () => "Iron Wall", () => new DryPress(true, null)));
+    }
+
+    private static string? Clear() => null;
 
     // ---- interactable lookup ----
 

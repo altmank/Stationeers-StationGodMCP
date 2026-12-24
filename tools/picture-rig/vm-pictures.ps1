@@ -97,7 +97,7 @@ $env:SG_PIC_CONTEXT = $ctxFile
 
 $pipeRe = [regex]::Escape($Pipe) -replace '\\', '\\'
 $phases = '{"bepinex":"Chainloader startup complete","stationgod":"Pipe name: ' + $pipeRe + '"}'
-$bepCfg = '{"net.xceled.stationeers.stationgodmcp.cfg":"[Pipe]\r\n\r\nName = ' + $Pipe + '\r\n\r\n[Pictures]\r\n\r\nFolder = {out}\\shots\r\n\r\n[Rig]\r\n\r\nMaxFps = ' + $MaxFps + '\r\n"}'
+$bepCfg = '{"net.xceled.stationeers.stationgodmcp.cfg":"[Pipe]\r\n\r\nName = ' + $Pipe + '\r\n\r\n[Pictures]\r\n\r\nFolder = {out}\\shots\r\n\r\n[Agents]\r\n\r\nAgents may press switches and click windows = true\r\n\r\n[Rig]\r\n\r\nMaxFps = ' + $MaxFps + '\r\n"}'
 $runArgs = @{
     Mod = 'sg-camera-shot'; Owner = $Owner; Mods = @(@($Mod) + $WithMods); RigVMPin = $RigVMCommit; LockWaitMinutes = $LockWaitMinutes
     Save = $World; GameArgs = '-load {savename}'

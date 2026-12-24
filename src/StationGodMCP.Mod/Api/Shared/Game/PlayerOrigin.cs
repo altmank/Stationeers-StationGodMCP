@@ -48,6 +48,14 @@ internal abstract class PlayerOrigin
             return Named(named);
         }
 
+        return Unnamed();
+    }
+
+    /// <summary>The player a call that names none speaks for: the local one, or the only one in play; null for none.</summary>
+    internal static Human? Own() => Unnamed().Player;
+
+    private static PlayerOrigin Unnamed()
+    {
         Human? local = Local();
         return PlayerRule.Choose(local, local != null ? NoCandidates : Candidates()) switch
         {

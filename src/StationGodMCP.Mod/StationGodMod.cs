@@ -150,6 +150,7 @@ public sealed class StationGodMod : ModBehaviour
             Net.StationGodNet.Register(MultiplayerSettings.ShareViews(configuration));
             GhostSettings.Load(configuration);
             Api.Shared.Game.Show.PictureSettings.Load(configuration);
+            Api.Shared.Game.PressSettings.Load(configuration);
             GhostControls.LoadTint();
             LaneScheduler scheduler = new LaneScheduler(PerformanceSettings.Scheduler, world: CallWorld);
             _dispatcher = new StationGodRequestDispatcher(Deadlines, scheduler);

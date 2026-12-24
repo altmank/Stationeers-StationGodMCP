@@ -6,6 +6,7 @@ using Newtonsoft.Json.Linq;
 using StationGodMCP.Api;
 using StationGodMCP.Api.Shared;
 using StationGodMCP.Api.Shared.Game;
+using StationGodMCP.Api.Views;
 using StationGodMCP.Pure.Facts;
 using StationGodMCP.Pure.Verbs;
 
@@ -14,7 +15,8 @@ namespace StationGodMCP.Verbs;
 /// <summary>
 /// write interact (catalogue write.json): a press of one thing's switch or button as the player makes it. The game is
 /// asked first whether the press works and refuses with its own text (not_accepted); out of reach is out_of_range
-/// unless forced; then the press is made. Answers {thing, interactable, before, after, player, message}. Host only;
+/// and behind something press_blocked unless forced; what arms or lets gas out needs allow; then the press is made. Only
+/// with the host's setting (PressSwitch), and as a player other than the call's own only as a cheat. Answers {thing, interactable, before, after, player, message}. Host only;
 /// cannot be undone.
 /// </summary>
 [ReplyFact(FactRule.Live, "what it changes, read and checked when it acts")]
@@ -22,6 +24,11 @@ internal static class WriteInteract
 {
     internal static VerbOutcome Run(WriteInteractOptions options)
     {
+        if (PressSettings.Refused() is { } off)
+        {
+            return new VerbOutcome.Refused(off);
+        }
+
         string label = WriteInteractOptions.Spec.Label;
         List<OptionProblem> problems = new List<OptionProblem>();
         string? name = NameOf(options.Interactable);
@@ -41,10 +48,24 @@ internal static class WriteInteract
         }
 
         Human player = options.AsPlayer == null ? PlayerOrigin.RequireHuman() : MovablePlayers.Find(options.AsPlayer);
+        // With force the dispatcher has gated and listed the call as a cheat already.
+        bool asAnother = options.Force != true && options.AsPlayer != null && player != PlayerOrigin.Own();
+        string cheat = label + " as another player";
+        if (asAnother && Cheats.Main.Admit(cheat, acts: true) is { } refusal)
+        {
+            return new VerbOutcome.Refused(refusal);
+        }
+
         Assets.Scripts.Objects.Thing thing =
             GameLookup.RequireThing(TargetIds.Of(options.Selector.Ids!.Ids[0], label));
-        return new VerbOutcome.Answered(Interactables.Press(thing, name!, (int?)options.State,
-            options.Hand == "held", options.Force == true, player));
+        InteractedView pressed = Interactables.Press(thing, name!, (int?)options.State, options.Hand == "held",
+            options.Force == true, player, options.Allow);
+        if (asAnother)
+        {
+            Cheats.Main.Ran(cheat);
+        }
+
+        return new VerbOutcome.Answered(pressed);
     }
 
     private static string? NameOf(JToken? token) =>

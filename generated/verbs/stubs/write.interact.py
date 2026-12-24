@@ -4,11 +4,13 @@ def write(what: Literal['interact'], *,
     interactable: str | int,  # Its name or index (inspect device include interactables).
     state: int = None,  # The state to leave it in; default what a click does.
     hand: Literal['empty', 'held'] = 'empty',  # held: press with what the player holds.
-    force: bool = False,  # Press from out of reach. Cheat.
-    as_player: str = None,  # The player the call is for, by name or id: near "player", looking_at, materials or to "player", show's screen. Needed with several players on a dedicated server; show without it draws for each.
+    force: bool = False,  # Press from out of reach or through a wall. Cheat.
+    allow: list[Literal['danger']] = None,  # danger: a press that lights a grenade, dynamite or flare, arms or sets off a charge, lets a canister's or tank's gas out, or opens a worn helmet.
+    as_player: str = None,  # The player who presses. Another than your own is a cheat.
 ) -> dict:
     """Press a thing's switch or button as the player does.
-    The game is asked first whether the press works (not_accepted gives its own text); then it is made. Out of reach (3 m from the eye) is out_of_range: move player {to, stand} first.
+    Only with the host's setting "Agents may press switches and click windows" on (presses_off).
+    The game is asked first whether the press works (not_accepted gives its own text); then it is made. Out of reach (3 m from the eye) is out_of_range, a wall between press_blocked: move player {to, stand} first.
     Cheat when force: true: ask the user first.
     Reply:
       thing: Thing

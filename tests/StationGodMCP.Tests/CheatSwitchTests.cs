@@ -107,6 +107,22 @@ public sealed class CheatSwitchTests
     }
 
     [Fact]
+    public void ACheatOnlyTheHandlerCanTellIsGatedAndLoggedTheSame()
+    {
+        CheatSwitch cheats = Switch(new FakeClock());
+        Assert.Equal(CheatSwitch.OffCode, cheats.Admit("write interact as another player", acts: true)?.Code);
+        cheats.Ran("write interact as another player");
+        Assert.Empty(cheats.Runs);
+
+        cheats.TurnOn(5);
+        Assert.Null(cheats.Admit("write interact as another player", acts: true));
+        Assert.NotNull(CheatNote.Take());
+        cheats.Ran("write interact as another player");
+        Assert.Equal("write interact as another player", Assert.Single(cheats.Runs).What);
+        Assert.Null(Switch(new FakeClock(), creative: true).Admit("write interact as another player", acts: true));
+    }
+
+    [Fact]
     public void TheRefusalSaysCheatsAreOffAndHowTheUserTurnsThemOn()
     {
         CheatSwitch cheats = Switch(new FakeClock());

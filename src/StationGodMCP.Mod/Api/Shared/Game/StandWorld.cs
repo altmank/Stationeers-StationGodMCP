@@ -68,7 +68,13 @@ internal static class StandWorld
         return floor;
     }
 
-    private static bool LineClear(Vec3 eye, Vec3 point, Thing? target)
+    private static bool LineClear(Vec3 eye, Vec3 point, Thing? target) => Between(eye, point, target) == null;
+
+    /// <summary>
+    /// The first thing on the line from the eye to a point, by name; null when it is clear. Players, loose items, the
+    /// target and what holds it do not count.
+    /// </summary>
+    internal static string? Between(Vec3 eye, Vec3 point, Thing? target)
     {
         Vector3 from = Bodies.U(eye);
         Vector3 to = Bodies.U(point);
@@ -76,22 +82,26 @@ internal static class StandWorld
         float length = along.magnitude;
         if (length < 0.05f)
         {
-            return true;
+            return null;
         }
 
         RaycastHit[] hits = Physics.RaycastAll(from, along / length, length - 0.02f, Physics.DefaultRaycastLayers,
             QueryTriggerInteraction.Ignore);
+        float nearest = float.MaxValue;
+        string? first = null;
         foreach (RaycastHit hit in hits)
         {
             Thing? thing = Thing.Find(hit.collider);
-            if (thing is Human or Item || (target != null && thing == target))
+            if (hit.distance >= nearest || thing is Human or Item ||
+                (target != null && thing != null && (thing == target || thing == target.RootParent)))
             {
                 continue;
             }
 
-            return false;
+            nearest = hit.distance;
+            first = thing != null ? Names.Of(thing) : Terrain;
         }
 
-        return true;
+        return first;
     }
 }

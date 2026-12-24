@@ -83,25 +83,40 @@ internal sealed class CheatSwitch : ICheatGate
 
     public VerbError? Admit(WhatSpec what, JObject? parameters)
     {
-        if (what.Write?.IsCheat(parameters) != true || _creative())
+        return what.Write?.IsCheat(parameters) == true
+            ? Admit(what.Write.CheatLabel(what.Label, parameters), what.Write.Acts(parameters))
+            : null;
+    }
+
+    /// <summary>The gate for a call only its handler can tell is a cheat (a press as another player), by its label.</summary>
+    internal VerbError? Admit(string label, bool acts)
+    {
+        if (_creative())
         {
             return null;
         }
 
-        string label = what.Write.CheatLabel(what.Label, parameters);
         if (MinutesLeft is not { } left)
         {
             return new VerbError(OffCode, Refusal(label));
         }
 
-        CheatNote.Set(new CheatNoteView(left, what.Write.Acts(parameters), label));
+        CheatNote.Set(new CheatNoteView(left, acts, label));
         return null;
     }
 
     public void Ran(WhatSpec what, JObject? parameters)
     {
-        if (what.Write?.IsCheat(parameters) != true || !what.Write.Acts(parameters) || _creative() ||
-            MinutesLeft is not { } left)
+        if (what.Write?.IsCheat(parameters) == true && what.Write.Acts(parameters))
+        {
+            Ran(what.Write.CheatLabel(what.Label, parameters));
+        }
+    }
+
+    /// <summary>Lists a cheat that ran, by its label.</summary>
+    internal void Ran(string label)
+    {
+        if (_creative() || MinutesLeft is not { } left)
         {
             return;
         }
@@ -111,7 +126,7 @@ internal sealed class CheatSwitch : ICheatGate
             _runs.RemoveAt(0);
         }
 
-        _runs.Add(new CheatRunView(what.Write.CheatLabel(what.Label, parameters), _utcNow().ToString("yyyy-MM-ddTHH:mm:ssZ", CultureInfo.InvariantCulture),
+        _runs.Add(new CheatRunView(label, _utcNow().ToString("yyyy-MM-ddTHH:mm:ssZ", CultureInfo.InvariantCulture),
             left));
     }
 

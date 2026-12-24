@@ -4,6 +4,8 @@ using System.Collections.Generic;
 using Assets.Scripts.Networking;
 using Assets.Scripts.Objects;
 using Assets.Scripts.Objects.Entities;
+using Assets.Scripts.Objects.Items;
+using Assets.Scripts.Objects.Weapons;
 using StationGodMCP.Api.Views;
 using StationGodMCP.Pure;
 using UnityEngine;
@@ -34,13 +36,14 @@ internal static class Interactables
 
     /// <summary>The press: before and after states, with the game's own answer text.</summary>
     internal static InteractedView Press(Thing thing, string interactableWanted, int? state, bool held, bool force,
-        Human player)
+        Human player, IReadOnlyList<string>? allow)
     {
         List<InteractableRow> rows = Rows(thing, true);
         switch (InteractableChoice.Of(rows, interactableWanted))
         {
             case InteractableChoice.Found found:
-                return Press(thing, thing.Interactables[found.Index], rows[found.Index], state, held, force, player);
+                return Press(thing, thing.Interactables[found.Index], rows[found.Index], state, held, force, player,
+                    allow);
             case InteractableChoice.Ambiguous ambiguous:
                 throw ApiErrors.InvalidArgument($"interactable: '{ambiguous.Wanted}' names several of the thing's " +
                     $"interactables (indexes {string.Join(", ", ambiguous.Indexes)}); give an index.");
@@ -53,7 +56,7 @@ internal static class Interactables
     }
 
     private static InteractedView Press(Thing thing, Interactable interactable, InteractableRow row, int? state,
-        bool held, bool force, Human player)
+        bool held, bool force, Human player, IReadOnlyList<string>? allow)
     {
         if (NetworkManager.IsClient && !NetworkManager.IsServer)
         {
@@ -63,15 +66,25 @@ internal static class Interactables
         Interaction interaction = new Interaction(player, held ? HeldSlot(player) : null, thing, false);
         Vec3 eye = Bodies.V(player.ThingTransformPosition) + new Vec3(0, StandSearch.EyeHeightM, 0);
         double distance = (StandSearch.Nearest(Bodies.RenderBox(thing), eye) - eye).Length;
-        PressDecision decision = PressRule.Decide(distance, force, StandOptions.MaxReachM, () =>
+        PressDecision decision = PressRule.Decide(distance, force, StandOptions.MaxReachM,
+            () => Between(eye, thing, interactable), () =>
         {
             Thing.DelayedActionInstance dry = thing.InteractWith(interactable, interaction, false);
             return new DryPress(!dry.IsDisabled, dry.GetStateMessage());
         });
         if (decision is PressDecision.WouldRefuse refused)
         {
-            throw ApiErrors.Refused(refused.Kind == PressRefusal.OutOfRange ? "out_of_range" : "not_accepted",
-                refused.Message);
+            throw ApiErrors.Refused(refused.Kind switch
+            {
+                PressRefusal.OutOfRange => "out_of_range",
+                PressRefusal.Blocked => "press_blocked",
+                _ => "not_accepted"
+            }, refused.Message);
+        }
+
+        if (RiskyPress.Check(KindOf(thing), row.Action, interactable.State, state, allow, Names.Of(thing)) is { } risky)
+        {
+            throw ApiErrors.Refused(risky.Code, risky.Message);
         }
 
         int before = interactable.State;
@@ -90,6 +103,29 @@ internal static class Interactables
         return new InteractedView(GameLookup.ViewOf(thing), new InteractedName(row.Name, row.Index), before,
             interactable.State, player.DisplayName ?? "player", string.IsNullOrWhiteSpace(text) ? null : text.Trim());
     }
+
+    // What stands between the eye and the switch: its own collider where it has a live one, else the thing's body. One
+    // clear line, to its nearest point or its middle, is enough.
+    private static string? Between(Vec3 eye, Thing thing, Interactable interactable)
+    {
+        Collider collider = interactable.Collider;
+        Box3 body = collider != null && collider.enabled && collider.gameObject.activeInHierarchy
+            ? new Box3(Bodies.V(collider.bounds.min), Bodies.V(collider.bounds.max))
+            : Bodies.RenderBox(thing);
+        string? nearest = StandWorld.Between(eye, StandSearch.Nearest(body, eye), thing);
+        return nearest == null ? null : StandWorld.Between(eye, body.Centre, thing) == null ? null : nearest;
+    }
+
+    private static RiskyThing KindOf(Thing thing) => thing switch
+    {
+        Grenade or Dynamite or RoadFlare => RiskyThing.Fuse,
+        ItemExplosive => RiskyThing.Charge,
+        ItemRemoteDetonator => RiskyThing.Detonator,
+        GasCanister => RiskyThing.Canister,
+        DynamicGasCanister => RiskyThing.Tank,
+        HelmetBase or GasMask when thing.RootParent is Human => RiskyThing.WornHelmet,
+        _ => RiskyThing.None
+    };
 
     private static Slot? HeldSlot(Human player)
     {
