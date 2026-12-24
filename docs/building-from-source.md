@@ -108,7 +108,7 @@ What is not checked there:
   release that touches `Protocol/`.
 - **The PowerShell tools' own tests:** `tools/test-rigvm-host.ps1`, `tools/test-working-eol.ps1`,
   `tools/tests/test-release-order.ps1`, and the check that no script function is named after a PowerShell alias.
-  `tools/tests/check_package.py` does what `working-eol.ps1` does.
+  `tools/tests/check_package.py` does what `working-eol.ps1` does, and works in a copy without `.git` too.
 - **Everything that needs the running game.**
 
 The package made there has no `StationGodMCP.Server-win-x64.zip` until the packages
