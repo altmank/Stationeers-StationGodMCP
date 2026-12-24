@@ -35,16 +35,17 @@ Every call that changes the world reports first: it lists every target with its 
 
 [hr][/hr]
 [h2]Settings[/h2]
-A single local game needs none. BepInEx/config/net.xceled.stationeers.stationgodmcp.cfg: Name in section Pipe, the rest in section Remote MCP (reaching a dedicated server over the network). Read when the game starts.
+A single local game needs none. BepInEx/config/net.xceled.stationeers.stationgodmcp.cfg: Name in section Pipe, the switch for pressing in section Agents, the others below in section Remote MCP (reaching a dedicated server over the network). Read when the game starts.
 [table]
 [tr][th]Setting[/th][th]Default[/th][th]What it does[/th][/tr]
 [tr][td][b]Name[/b][/td][td]StationGodMCP[/td][td]Name the agent's program uses to find this game. Give a second game on the same computer its own name.[/td][/tr]
+[tr][td][b]Agents may press switches[/b][/td][td]Off[/td][td]Let agents press switches and buttons in the world by hand. Only the host's setting counts.[/td][/tr]
 [tr][td][b]Enabled[/b][/td][td]Off[/td][td]Let agents connect over the network. Stays off without a secret.[/td][/tr]
 [tr][td][b]BindAddress[/b][/td][td]0.0.0.0[/td][td]Address the server listens on.[/td][/tr]
 [tr][td][b]Port[/b][/td][td]8765[/td][td]TCP port.[/td][/tr]
 [tr][td][b]Secret[/b][/td][td]empty[/td][td]Shared secret every connecting agent must send. Sent unencrypted: use a long random value.[/td][/tr]
 [/table]
-Each also reads an environment variable (STATIONGODMCP_PIPE_NAME, STATIONGODMCP_REMOTE_ENABLED, _BIND_ADDRESS, _PORT, _SECRET), handy for Docker.
+Name and the Remote MCP settings also read an environment variable (STATIONGODMCP_PIPE_NAME, STATIONGODMCP_REMOTE_ENABLED, _BIND_ADDRESS, _PORT, _SECRET), handy for Docker.
 
 [hr][/hr]
 [h2]Removing it[/h2]
