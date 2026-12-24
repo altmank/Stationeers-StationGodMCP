@@ -34,16 +34,22 @@ internal static class Interactables
         return rows;
     }
 
-    /// <summary>The press: before and after states, with the game's own answer text.</summary>
+    /// <summary>
+    /// The press: before and after states, with the game's own answer text. With report everything is asked and refused
+    /// as for the press, and nothing is pressed (after is null).
+    /// </summary>
     internal static InteractedView Press(Thing thing, string interactableWanted, int? state, bool held, bool force,
-        Human player, IReadOnlyList<string>? allow)
+        Human player, IReadOnlyList<string>? allow, bool report)
     {
         List<InteractableRow> rows = Rows(thing, true);
         switch (InteractableChoice.Of(rows, interactableWanted))
         {
             case InteractableChoice.Found found:
                 return Press(thing, thing.Interactables[found.Index], rows[found.Index], state, held, force, player,
-                    allow);
+                    allow, report);
+            case InteractableChoice.Same same:
+                int nearest = Nearest(thing, same.Indexes, EyeOf(player));
+                return Press(thing, thing.Interactables[nearest], rows[nearest], state, held, force, player, allow, report);
             case InteractableChoice.Ambiguous ambiguous:
                 throw ApiErrors.InvalidArgument($"interactable: '{ambiguous.Wanted}' names several of the thing's " +
                     $"interactables (indexes {string.Join(", ", ambiguous.Indexes)}); give an index.");
@@ -56,7 +62,7 @@ internal static class Interactables
     }
 
     private static InteractedView Press(Thing thing, Interactable interactable, InteractableRow row, int? state,
-        bool held, bool force, Human player, IReadOnlyList<string>? allow)
+        bool held, bool force, Human player, IReadOnlyList<string>? allow, bool report)
     {
         if (NetworkManager.IsClient && !NetworkManager.IsServer)
         {
@@ -64,7 +70,7 @@ internal static class Interactables
         }
 
         Interaction interaction = new Interaction(player, held ? HeldSlot(player) : null, thing, false);
-        Vec3 eye = Bodies.V(player.ThingTransformPosition) + new Vec3(0, StandSearch.EyeHeightM, 0);
+        Vec3 eye = EyeOf(player);
         double distance = (StandSearch.Nearest(Bodies.RenderBox(thing), eye) - eye).Length;
         PressDecision decision = PressRule.Decide(distance, force, StandOptions.MaxReachM,
             () => Between(eye, thing, interactable), () =>
@@ -88,6 +94,12 @@ internal static class Interactables
         }
 
         int before = interactable.State;
+        if (report)
+        {
+            return new InteractedView(GameLookup.ViewOf(thing), new InteractedName(row.Name, row.Index), before, null,
+                player.DisplayName ?? "player", null);
+        }
+
         Thing.DelayedActionInstance made;
         if (state is int wanted)
         {
@@ -104,14 +116,39 @@ internal static class Interactables
             interactable.State, player.DisplayName ?? "player", string.IsNullOrWhiteSpace(text) ? null : text.Trim());
     }
 
-    // What stands between the eye and the switch: its own collider where it has a live one, else the thing's body. One
-    // clear line, to its nearest point or its middle, is enough.
-    private static string? Between(Vec3 eye, Thing thing, Interactable interactable)
+    private static Vec3 EyeOf(Human player) =>
+        Bodies.V(player.ThingTransformPosition) + new Vec3(0, StandSearch.EyeHeightM, 0);
+
+    // Of switches that do the same, the one on the player's side.
+    private static int Nearest(Thing thing, IReadOnlyList<int> indexes, Vec3 eye)
+    {
+        int nearest = indexes[0];
+        double least = double.MaxValue;
+        foreach (int index in indexes)
+        {
+            double distance = (StandSearch.Nearest(BodyOf(thing, thing.Interactables[index]), eye) - eye).Length;
+            if (distance < least)
+            {
+                (nearest, least) = (index, distance);
+            }
+        }
+
+        return nearest;
+    }
+
+    // The switch's own collider where it has a live one, else the thing's body.
+    private static Box3 BodyOf(Thing thing, Interactable interactable)
     {
         Collider collider = interactable.Collider;
-        Box3 body = collider != null && collider.enabled && collider.gameObject.activeInHierarchy
+        return collider != null && collider.enabled && collider.gameObject.activeInHierarchy
             ? new Box3(Bodies.V(collider.bounds.min), Bodies.V(collider.bounds.max))
             : Bodies.RenderBox(thing);
+    }
+
+    // What stands between the eye and the switch. One clear line, to its nearest point or its middle, is enough.
+    private static string? Between(Vec3 eye, Thing thing, Interactable interactable)
+    {
+        Box3 body = BodyOf(thing, interactable);
         string? nearest = StandWorld.Between(eye, StandSearch.Nearest(body, eye), thing);
         return nearest == null ? null : StandWorld.Between(eye, body.Centre, thing) == null ? null : nearest;
     }

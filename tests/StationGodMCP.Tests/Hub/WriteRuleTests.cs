@@ -56,6 +56,40 @@ public sealed class WriteRuleTests
         Assert.IsType<WriteDecision.Report>(gate.Decide(Call(build, options), WriteTargetPaths.Resolve(build, options)));
     }
 
+    // A write that reports until confirm: true and does not take confirm would never act (write interact with force).
+    [Theory]
+    [MemberData(nameof(WriteWhats))]
+    public void AWriteThatReportsUntilConfirmTakesConfirm(string key)
+    {
+        WhatEntry what = VerbExampleTests.WhatOf(key);
+        JsonObject cheat = new() { ["id"] = "5" };
+        if (what.Write!.Cheat is { } mark && mark.IndexOf(':') is var colon and > 0)
+        {
+            cheat[mark[..colon].Trim()] = true;
+        }
+
+        Assert.True(what.Options.ContainsKey("confirm") ||
+                    !DirectWriteGate.ReportsUntilConfirm(what, cheat, WriteTargetPaths.Resolve(what, cheat)),
+            $"{what.Label} reports until confirm: true, which is no option of it");
+    }
+
+    [Fact]
+    public void AForcedPressReportsFirstAndIsMadeWithConfirm()
+    {
+        FakeGameLink game = new();
+        VerbPipeline pipeline = game.Pipeline();
+
+        JsonNode report = pipeline.Call("write", "interact", """{"id":"1","interactable":"Open","force":true}""").Done()!;
+        pipeline.Call("write", "interact", """{"id":"1","interactable":"Open","force":true,"confirm":true}""").Done();
+        pipeline.Call("write", null, $$"""{"repeat":"{{(string)report["ref"]!}}","confirm":true}""").Done();
+        pipeline.Call("write", "interact", """{"id":"1","interactable":"Open"}""").Done();
+
+        Assert.True((bool)report["report_only"]!);
+        List<JsonObject> sent = game.CallsTo("write").Select(call => call.Params()).ToList();
+        Assert.Equal(new[] { false, true, true, true }, sent.Select(call => (bool)call["confirm"]!));
+        Assert.Equal(new[] { true, true, true }, sent.Take(3).Select(call => (bool)call["force"]!));
+    }
+
     [Fact]
     public void RefsSpreadsCheatsAndConfirmFalseReport()
     {

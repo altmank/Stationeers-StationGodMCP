@@ -538,7 +538,7 @@
         },
         "interactable": {
           "schema": {"type": ["string", "integer"]},
-          "description": "Its name or index (inspect device include interactables).",
+          "description": "Its name or index (inspect device include interactables). A name shared by switches that all do the same is enough.",
           "required": true,
           "x-script": "same"
         },
@@ -564,7 +564,8 @@
           "schema": {"type": "array", "items": {"type": "string", "enum": ["danger"]}},
           "description": "danger: a press that lights a grenade, dynamite or flare, arms or sets off a charge, lets a canister's or tank's gas out, or opens a worn helmet."
         },
-        "as_player": {"use": "as_player", "description": "The player who presses. Another than your own is a cheat."}
+        "as_player": {"use": "as_player", "description": "The player who presses. Another than your own is a cheat."},
+        "confirm": {"use": "confirm", "description": "A press acts at once; with force: true it only reports until true. false always only reports."}
       },
       "text": [
         "Only with the host's setting \"Agents may press switches\" on (presses_off).",
@@ -579,7 +580,7 @@
               "thing": "Thing",
               "interactable": "{name: str, index: int}",
               "before": "int",
-              "after": "int",
+              "after": "int | None",
               "player": "str",
               "message": "str | None"
             }

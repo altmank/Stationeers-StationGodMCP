@@ -285,7 +285,10 @@ internal static class PressRule
 /// <summary>One interactable of a thing as inspect lists it.</summary>
 internal sealed record InteractableRow(int Index, string Name, string Action, int? State, int? States);
 
-/// <summary>Which interactable a name or an index means: found, missing (with the names present) or ambiguous.</summary>
+/// <summary>
+/// Which interactable a name or an index means: found, several that do the same, missing (with the names present) or
+/// ambiguous.
+/// </summary>
 internal abstract record InteractableChoice
 {
     private InteractableChoice()
@@ -297,6 +300,9 @@ internal abstract record InteractableChoice
     internal sealed record Missing(string Wanted, IReadOnlyList<string> Names) : InteractableChoice;
 
     internal sealed record Ambiguous(string Wanted, IReadOnlyList<int> Indexes) : InteractableChoice;
+
+    /// <summary>Several of one name that do the same (a door's button on each side): any of them will do.</summary>
+    internal sealed record Same(IReadOnlyList<int> Indexes) : InteractableChoice;
 
     /// <summary>An integer is an index; a string is a name (or an action name), ignoring case.</summary>
     internal static InteractableChoice Of(IReadOnlyList<InteractableRow> rows, string wanted)
@@ -319,9 +325,13 @@ internal abstract record InteractableChoice
         {
             0 => new Missing(text, NamesOf(rows)),
             1 => new Found(byName[0]),
-            _ => new Ambiguous(text, byName)
+            _ => byName.All(i => DoTheSame(rows[byName[0]], rows[i])) ? new Same(byName) : new Ambiguous(text, byName)
         };
     }
+
+    // The game acts by the action alone, and the switches of one action (on and off, open, lock) share their state.
+    private static bool DoTheSame(InteractableRow one, InteractableRow other) =>
+        one.States == 2 && one.Action == other.Action && one.State == other.State;
 
     private static IReadOnlyList<string> NamesOf(IReadOnlyList<InteractableRow> rows) =>
         rows.Select(r => $"{r.Index}: {r.Name}").ToList();

@@ -20,11 +20,14 @@ internal sealed class WriteInteractOptions
         new OptionSpec("hand", "{\"type\":\"string\",\"enum\":[\"empty\",\"held\"]}", false, "empty"),
         new OptionSpec("force", "{\"type\":\"boolean\"}", false, "false"),
         new OptionSpec("allow", "{\"type\":\"array\",\"items\":{\"type\":\"string\",\"enum\":[\"danger\"]}}"),
-        new OptionSpec("as_player", "{\"type\":\"string\"}"));
+        new OptionSpec("as_player", "{\"type\":\"string\"}"),
+        new OptionSpec("confirm", "{\"type\":\"boolean\"}", false, "false"));
 
     internal Selector Selector { get; private set; } = Selector.None;
 
     internal Fields Fields { get; private set; } = Fields.None;
+
+    internal ReportConfirm Report { get; private set; } = ReportConfirm.Acting;
 
     internal JToken? Interactable { get; private set; }
 
@@ -42,6 +45,7 @@ internal sealed class WriteInteractOptions
     {
         Selector = Selector.Bind(options),
         Fields = Fields.Bind(options),
+        Report = ReportConfirm.Bind(options),
         Interactable = options.Raw("interactable"),
         State = options.Integer("state"),
         Hand = options.Text("hand") ?? options.DefaultText("hand"),

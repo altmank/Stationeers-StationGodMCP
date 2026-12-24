@@ -16,8 +16,9 @@ namespace StationGodMCP.Verbs;
 /// write interact (catalogue write.json): a press of one thing's switch or button as the player makes it. The game is
 /// asked first whether the press works and refuses with its own text (not_accepted); out of reach is out_of_range
 /// and behind something press_blocked unless forced; what arms or lets gas out needs allow; then the press is made. Only
-/// with the host's setting (PressSwitch), and as a player other than the call's own only as a cheat. Answers {thing, interactable, before, after, player, message}. Host only;
-/// cannot be undone.
+/// with the host's setting (PressSettings), and as a player other than the call's own only as a cheat. confirm: false,
+/// which the hub sends for a forced press not yet confirmed, asks all of this and presses nothing. Answers {thing,
+/// interactable, before, after, player, message}. Host only; cannot be undone.
 /// </summary>
 [ReplyFact(FactRule.Live, "what it changes, read and checked when it acts")]
 internal static class WriteInteract
@@ -49,9 +50,10 @@ internal static class WriteInteract
 
         Human player = options.AsPlayer == null ? PlayerOrigin.RequireHuman() : MovablePlayers.Find(options.AsPlayer);
         // With force the dispatcher has gated and listed the call as a cheat already.
+        bool report = options.Report.Asked;
         bool asAnother = options.Force != true && options.AsPlayer != null && player != PlayerOrigin.Own();
         string cheat = label + " as another player";
-        if (asAnother && Cheats.Main.Admit(cheat, acts: true) is { } refusal)
+        if (asAnother && Cheats.Main.Admit(cheat, acts: !report) is { } refusal)
         {
             return new VerbOutcome.Refused(refusal);
         }
@@ -59,8 +61,8 @@ internal static class WriteInteract
         Assets.Scripts.Objects.Thing thing =
             GameLookup.RequireThing(TargetIds.Of(options.Selector.Ids!.Ids[0], label));
         InteractedView pressed = Interactables.Press(thing, name!, (int?)options.State, options.Hand == "held",
-            options.Force == true, player, options.Allow);
-        if (asAnother)
+            options.Force == true, player, options.Allow, report);
+        if (asAnother && !report)
         {
             Cheats.Main.Ran(cheat);
         }

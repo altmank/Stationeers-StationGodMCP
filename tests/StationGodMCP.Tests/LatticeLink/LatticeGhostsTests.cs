@@ -205,7 +205,7 @@ public sealed class LatticeIsolationTests
 
         int board = branch.IndexOf(" GhostBoardStore.Tick();", StringComparison.Ordinal);
         Assert.True(board >= 0, "the client's part of Update never ticks GhostBoardStore, so it never takes Lattice's board");
-        Assert.True(board < branch.IndexOf(" Ghosts.Tick();", StringComparison.Ordinal));
+        Assert.True(board < branch.IndexOf(" Ghosts.Tick()", StringComparison.Ordinal));
     }
 
     // Ctrl+H and the menu's switch: Lattice draws the ghosts when it runs, so it must be told too.

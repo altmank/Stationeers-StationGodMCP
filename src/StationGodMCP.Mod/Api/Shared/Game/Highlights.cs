@@ -129,6 +129,13 @@ internal sealed class MeshDraws
     /// <summary>Draws the frame's meshes with the material; instanced when it takes a per-instance colour array.</summary>
     internal void Flush(Material material, bool instanced)
     {
+        // A dedicated server draws nothing, and a machine without instancing throws on an instanced draw.
+        if (SystemInfo.graphicsDeviceType == GraphicsDeviceType.Null)
+        {
+            return;
+        }
+
+        instanced &= SystemInfo.supportsInstancing;
         foreach (KeyValuePair<(Mesh, int), FrameGroups<(Mesh, int), Matrix4x4, Vector4>.Group> entry in _groups)
         {
             (Mesh mesh, int submesh) = entry.Key;

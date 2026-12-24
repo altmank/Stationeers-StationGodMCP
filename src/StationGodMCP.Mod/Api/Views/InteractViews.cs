@@ -10,7 +10,7 @@ internal sealed record InteractedName(string Name, int Index);
 
 /// <summary>
 /// write interact's reply: the thing, the interactable pressed, its state before and after (the state may follow a
-/// frame later than the press), the player and the game's own message when it gave one.
+/// frame later than the press; null in a report, which presses nothing), the player and the game's own message when it gave one.
 /// </summary>
-internal sealed record InteractedView(ThingView Thing, InteractedName Interactable, int Before, int After, string Player,
+internal sealed record InteractedView(ThingView Thing, InteractedName Interactable, int Before, int? After, string Player,
     [property: JsonProperty(NullValueHandling = NullValueHandling.Ignore)] string? Message);

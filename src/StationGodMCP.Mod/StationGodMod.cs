@@ -259,11 +259,11 @@ public sealed class StationGodMod : ModBehaviour
             {
                 StopServers("world_unloaded");
                 Net.ViewReporter.Tick();
-                Previews.Tick();
+                Alone("previews", static () => Previews.Tick());
                 GhostBoardStore.Tick(); // takes this game's Lattice; nothing is loaded or saved on a client
-                Ghosts.Tick();
-                GhostControls.Tick();
-                Highlights.Tick();
+                Alone("ghosts", static () => Ghosts.Tick());
+                Alone("ghost controls", static () => GhostControls.Tick());
+                Alone("highlights", static () => Highlights.Tick());
                 return;
             }
 
@@ -296,16 +296,16 @@ public sealed class StationGodMod : ModBehaviour
 
             using (Prof.Scope(ProfId.Previews))
             {
-                Previews.Tick();
+                Alone("previews", static () => Previews.Tick());
                 SaveFolders.Tick();
                 GhostBoardStore.Tick();
-                Ghosts.Tick();
-                GhostControls.Tick();
+                Alone("ghosts", static () => Ghosts.Tick());
+                Alone("ghost controls", static () => GhostControls.Tick());
             }
 
             using (Prof.Scope(ProfId.Highlights))
             {
-                Highlights.Tick();
+                Alone("highlights", static () => Highlights.Tick());
             }
 
             using (Prof.Scope(ProfId.RocketFlightRecorder))
@@ -326,6 +326,21 @@ public sealed class StationGodMod : ModBehaviour
             double updateMs = updateTicks * 1000.0 / System.Diagnostics.Stopwatch.Frequency;
             Updates.Frame(Time.frameCount, updateMs, PerformanceSettings.RequestBudgetMs);
             LongFrameNotes.End(updateMs, GC.CollectionCount(0));
+        }
+    }
+
+    // A drawing part of Update: one that fails (the game's drawing calls, a changed game member) leaves the parts after
+    // it running, and is logged once instead of every frame.
+    private static void Alone(string part, Action tick)
+    {
+        try
+        {
+            tick();
+        }
+        catch (Exception exception)
+        {
+            Net.OnceLog.Warning($"update:{part}:{exception.GetType().Name}",
+                $"Drawing the {part} failed and is tried again each frame: {exception.Message}");
         }
     }
 

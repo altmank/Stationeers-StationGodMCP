@@ -1648,7 +1648,7 @@ def write(what: Literal['screen'], *,
 def write(what: Literal['interact'], *,
     fields: list[str] = None,  # Keys to keep in each entry (dotted paths go deeper).
     id: str,  # One id, or "looking_at".
-    interactable: str | int,  # Its name or index (inspect device include interactables).
+    interactable: str | int,  # Its name or index (inspect device include interactables). A name shared by switches that all do the same is enough.
     state: int = None,  # The state to leave it in; default what a click does.
     hand: Literal['empty', 'held'] = 'empty',  # held: press with what the player holds.
     force: bool = False,  # Press from out of reach or through a wall. Cheat.
@@ -1663,7 +1663,7 @@ def write(what: Literal['interact'], *,
       thing: Thing
       interactable: {name: str, index: int}
       before: int
-      after: int
+      after: int | None
       player: str
       message: str | None
     Types: Thing = {reference_id: str, prefab_name: str | None, display_name: str | None}

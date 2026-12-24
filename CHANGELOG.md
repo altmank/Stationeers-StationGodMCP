@@ -28,6 +28,7 @@ For game 0.2.6437. That update changed a function 2.22.0 calls, so part of 2.22.
 - Ctrl+H and the ghost menu's switch also hide the ghosts Lattice draws.
 - If you join a world and have StationGod and Lattice, the ghost menu counts the planned ghosts and can take them off.
 - Loading, pasting or recolouring a very large plan no longer freezes the game.
+- A server without graphics no longer writes a warning into its log every frame while a planned ghost stands.
 - StationGod's messages stand in BepInEx's `LogOutput.log`, and the log names a slow frame only when StationGod itself was slow.
 
 ## 2.22.0

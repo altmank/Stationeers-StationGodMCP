@@ -73,11 +73,11 @@ Developed with the use of generative AI, and tokens aren't free. Buy me a coffee
 v2.23.0
 - For game 0.2.6437, which broke part of 2.22.0. Working again: rooms, vitals, fire risk, moving gas, removing structures, swapping walls. Unpack the new Sidecar too.
 - The agent can stand you within reach of a thing and set hunger, thirst and waste.
-- The agent can press switches, if you turn that on in the settings file.
+- The agent can press switches, if the settings file allows it.
 - Console commands named for publishing, unsubscribing or deleting a mod are refused to the agent.
 - No gas is lost when the game saves during pipe work, and a build ends when you leave the world.
-- The rest of a part-used ingot keeps its true amount.
-- Ghosts: Ctrl+H hides Lattice's too; players who join see them.
+- A part-used ingot keeps its true amount.
+- Ghosts: Ctrl+H hides Lattice's too; players who join see them; no log flood on servers.
 
 v2.22.0
 - The AI agent can put an item into a named suit slot or your hand, and fill a locker from a list in one go.

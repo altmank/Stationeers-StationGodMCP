@@ -318,6 +318,23 @@ public sealed class StandTests
         Assert.Equal(new[] { 2, 3 }, ambiguous.Indexes);
     }
 
+    // A door has a button on each side; both open it. Which one is pressed is the caller's to choose, by reach.
+    [Fact]
+    public void ANameWhoseSwitchesAllDoTheSameIsEnough()
+    {
+        InteractableRow[] door =
+        {
+            new(0, "Open", "Open", 1, 2), new(1, "Open", "Open", 1, 2), new(2, "Lock", "Lock", 0, 2),
+            new(3, "Power", "OnOff", 0, 2), new(4, "Power", "OnOff", 1, 2), new(5, "Side", "Open", 0, 2),
+            new(6, "Side", "Lock", 0, 2)
+        };
+
+        Assert.Equal(new[] { 0, 1 }, Assert.IsType<InteractableChoice.Same>(InteractableChoice.Of(door, "open")).Indexes);
+        Assert.Equal(1, Assert.IsType<InteractableChoice.Found>(InteractableChoice.Of(door, "1")).Index);
+        Assert.IsType<InteractableChoice.Ambiguous>(InteractableChoice.Of(door, "Power"));
+        Assert.IsType<InteractableChoice.Ambiguous>(InteractableChoice.Of(door, "Side"));
+    }
+
     [Fact]
     public void AWriteInteractBoundFromRealJsonKeepsItsDefaults()
     {
