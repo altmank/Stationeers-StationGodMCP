@@ -95,7 +95,7 @@ public sealed class CheatSwitchTests
     [InlineData(true, null)]
     public void ACommandOnlyForPlayersIsRefusedInEveryWorldWithCheatsToo(bool creative, int? minutesOn)
     {
-        foreach (string line in new[] { "bpworkshop Base", "slp repomods remove 1", "serverrun bpworkshop Base" })
+        foreach (string line in new[] { "bpworkshop Base", "slp repomods remove 1", "serverrun SLP RepoMods Remove 1" })
         {
             foreach (bool confirm in new[] { true, false })
             {
@@ -104,18 +104,6 @@ public sealed class CheatSwitchTests
             }
         }
     }
-
-    [Fact]
-    public void TheGameSaysWhichOtherCommandsAreOnlyForPlayers()
-    {
-        CheatSwitch cheats = new CheatSwitch(new FakeClock(), () => Noon, () => true, line => line == "modcommand up");
-        Assert.Equal("players_only", RefusedLine(cheats, "modcommand up"));
-        Assert.Null(RefusedLine(cheats, "modcommand ls"));
-    }
-
-    private static string? RefusedLine(CheatSwitch cheats, string line) => (Gated(cheats).Run("server",
-        new JObject { ["what"] = "command", ["command"] = line, ["confirm"] = true }, null, checkedAlready: true)
-        as VerbOutcome.Refused)?.Error.Code;
 
     [Fact]
     public void TheCatalogueMarksExactlyTheseCheats()

@@ -2,6 +2,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Text.RegularExpressions;
 
 namespace StationGodMCP.Pure;
 
@@ -19,6 +20,15 @@ internal static class ConsoleCheats
 {
     /// <summary>A rule: the reason a command's arguments (lower case, after its key) make it a cheat, or null.</summary>
     private delegate string? Rule(IReadOnlyList<string> arguments);
+
+    internal const string PlayersOnlyCode = "players_only";
+
+    // bpworkshop (BlueprintMod) publishes; bpworkshoplist and bpworkshopload do not. "mod" is a word of its own or stands
+    // before the deed (moddelete), so that a mode or a module is none.
+    private static readonly Regex OnlyPlayers = new Regex(
+        @"\bbpworkshop\b|publish|upload|unsubscribe|" +
+        @"^(?=.*(uninstall|delete|remove)).*(mods?(?![a-z])|mods?(?=uninstall|delete|remove)|workshop|blueprint)",
+        RegexOptions.CultureInvariant | RegexOptions.Singleline);
 
     private static readonly Rule Free = _ => null;
 
@@ -124,41 +134,26 @@ internal static class ConsoleCheats
     }
 
     /// <summary>
-    /// Whether a line runs a command that is known by name to publish to the Workshop or to delete a mod: BlueprintMod's
-    /// bpworkshop and LaunchPad's slp repomods remove. That is a player's to do (PlayersOnly), so it is no cheat a switch
-    /// lets through. Others are found by their code (ConsoleCommands.OnlyForPlayers).
+    /// Whether a line is a player's to run, in every world and with cheats on: a command a mod adds whose words say that it
+    /// publishes to the Workshop, unsubscribes, or deletes a mod or blueprint (OnlyPlayers). Its words are its key and the
+    /// next two (slp repomods remove); what follows is taken for a name. The commands in Rules are known and none of it.
     /// </summary>
     internal static bool OnlyForPlayers(string? line)
     {
-        List<string> words = Carried(line);
-        return words.Count > 0 && (words[0] == "bpworkshop" ||
-                                   (words.Count > 2 && words[0] == "slp" && words[1] == "repomods" && words[2] == "remove"));
-    }
-
-    /// <summary>The key of the command a line runs in the end, behind any serverrun; null for an empty line.</summary>
-    internal static string? CarriedKey(string? line)
-    {
-        List<string> words = Carried(line);
-        return words.Count == 0 ? null : words[0];
-    }
-
-    // The words of the command behind serverrun. The server splits what it is sent once more, so one quoted word can be a
-    // whole line; the console trims each word after splitting.
-    private static List<string> Carried(string? line)
-    {
         List<string> words = Split(line);
-        while (words.Count > 1 && words[0].Trim() == "serverrun")
+        while (words.Count > 1 && words[0] == "serverrun")
         {
+            // The server splits what it is sent once more, so one quoted word can be a whole line.
             words = Split(string.Join(" ", words.GetRange(1, words.Count - 1)));
         }
 
-        for (int index = 0; index < words.Count; index++)
-        {
-            words[index] = words[index].Trim();
-        }
-
-        return words;
+        return words.Count > 0 && !Rules.ContainsKey(words[0]) &&
+               OnlyPlayers.IsMatch(string.Join(" ", words.GetRange(0, Math.Min(3, words.Count))));
     }
+
+    internal static string PlayersOnlyRefusal(string line) =>
+        $"'{line}' says by its words that it publishes to the Workshop, unsubscribes, or deletes a mod or blueprint. " +
+        "Nothing was done, and nothing opens that to an agent: tell the user, who runs it by hand.";
 
     private static string? WhyArguments(List<string> words) =>
         Rules.TryGetValue(words[0], out Rule? rule)

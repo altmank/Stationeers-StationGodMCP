@@ -467,7 +467,7 @@
     "description": "No loaded prefab has that name or hash, or none exists for what the vault or silo would make. Pick another item."
   },
   "players_only": {
-    "description": "That publishes to the Workshop, unsubscribes from something there or deletes a mod. Nothing was done. No setting, no cheats and no allow opens it to an agent; tell the user what to do by hand."
+    "description": "That publishes to the Workshop, unsubscribes from something there, or deletes a mod or blueprint, by the words of the command. Nothing was done. No setting, no cheats and no allow opens it to an agent; tell the user what to do by hand."
   },
   "press_blocked": {
     "description": "Something stands between the player's eye and the switch; the message names it. Move the player to where nothing is in the way.",

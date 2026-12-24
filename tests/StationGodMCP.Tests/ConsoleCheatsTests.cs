@@ -142,4 +142,94 @@ public sealed class ConsoleCheatsTests
     {
         Assert.Null(ConsoleCheats.Why("stationgod cheats on 5"));
     }
+
+    // The commands of the mods LU plays with (24 December 2026), and LaunchPad's subcommands.
+    [Theory]
+    [InlineData("bpworkshop")]
+    [InlineData("bpworkshop \"My Base\"")]
+    [InlineData("slp repomods remove 1")]
+    public void ARealCommandThatPublishesOrDeletesAModIsAPlayers(string line) => HeldHoweverItIsWritten(line, true);
+
+    [Theory]
+    [InlineData("pos1")]
+    [InlineData("pos2")]
+    [InlineData("bpcopy")]
+    [InlineData("bppaste")]
+    [InlineData("bpsave Base")]
+    [InlineData("bpload Base")]
+    [InlineData("bplist")]
+    [InlineData("bpdelete Base")]
+    [InlineData("bpundo")]
+    [InlineData("bpguidelines")]
+    [InlineData("copyguidelines")]
+    [InlineData("bpworkshoplist")]
+    [InlineData("bpworkshopload Base")]
+    [InlineData("bppreview")]
+    [InlineData("lazdock")]
+    [InlineData("lazarus")]
+    [InlineData("regler")]
+    [InlineData("omni")]
+    [InlineData("ssp")]
+    [InlineData("lamps")]
+    [InlineData("stationgod")]
+    [InlineData("terraform gas remove Oxygen 5")]
+    [InlineData("slp")]
+    [InlineData("slp config list")]
+    [InlineData("slp config set")]
+    [InlineData("slp selfupdate")]
+    [InlineData("slp repos list")]
+    [InlineData("slp repos remove 1")]
+    [InlineData("slp repomods list")]
+    [InlineData("slp repomods add 1")]
+    [InlineData("slp repomods update 1")]
+    [InlineData("slp repomods updateall")]
+    [InlineData("slp modpkg Aegis")]
+    [InlineData("slp loadto mods")]
+    [InlineData("slp logs")]
+    public void EveryOtherRealCommandIsNot(string line) => HeldHoweverItIsWritten(line, false);
+
+    [Theory]
+    [InlineData("publish", true)]
+    [InlineData("tool republish 5", true)]
+    [InlineData("uploadbase", true)]
+    [InlineData("tool workshop upload", true)]
+    [InlineData("tool unsubscribe 5", true)]
+    [InlineData("uninstallmod 5", true)]
+    [InlineData("moddelete 5", true)]
+    [InlineData("tool delete-mods", true)]
+    [InlineData("tool remove mod 5", true)]
+    [InlineData("repomod remove 5", true)]
+    [InlineData("workshop delete 5", true)]
+    [InlineData("deleteblueprint Base", true)]
+    [InlineData("blueprints remove Base", true)]
+    [InlineData("tool delete 5", false)]
+    [InlineData("mods list", false)]
+    [InlineData("tool mode remove", false)]
+    [InlineData("removemodule 5", false)]
+    [InlineData("tool subscribe 5", false)]
+    [InlineData("tool rename Base \"upload\"", false)]
+    public void AnyOtherCommandIsJudgedByItsWords(string line, bool held) => HeldHoweverItIsWritten(line, held);
+
+    [Theory]
+    [InlineData("say upload it and remove the mod")]
+    [InlineData("help bpworkshop")]
+    [InlineData("save upload")]
+    [InlineData("thing delete 5")]
+    [InlineData("thing blueprint delete")]
+    [InlineData("deletelooseitems")]
+    [InlineData("serverrun")]
+    [InlineData("")]
+    public void TheGamesOwnCommandsStayAsTheyWere(string line) => HeldHoweverItIsWritten(line, false);
+
+    private static void HeldHoweverItIsWritten(string line, bool held)
+    {
+        foreach (string way in new[]
+                 {
+                     line, line.ToUpperInvariant(), "-" + line, "serverrun " + line, "ServerRun -SERVERRUN " + line,
+                     "serverrun \"" + line.Replace("\"", "") + "\"", line.Replace("remove", "\"remove \"")
+                 })
+        {
+            Assert.True(held == ConsoleCheats.OnlyForPlayers(way), way);
+        }
+    }
 }

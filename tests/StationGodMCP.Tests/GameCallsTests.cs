@@ -44,24 +44,6 @@ public sealed class GameCallsTests
                                         string.Join("\n", missing));
     }
 
-    /// <summary>The game's roads to publishing, unsubscribing and deleting (PlayersOnly) are found by name: each must be there.</summary>
-    [Fact]
-    public void EveryRoadOnlyAPlayerTakesIsInTheGame()
-    {
-        if (string.IsNullOrEmpty(Environment.GetEnvironmentVariable("SG_MOD_DLL")))
-        {
-            return;
-        }
-
-        using PEReader file = new PEReader(File.OpenRead(GameAssembly()));
-        MetadataReader game = file.GetMetadataReader();
-        HashSet<string> methods = game.MethodDefinitions.Select(game.GetMethodDefinition)
-            .Select(method => game.GetString(game.GetTypeDefinition(method.GetDeclaringType()).Name) + "." + game.GetString(method.Name))
-            .ToHashSet();
-
-        Assert.Empty(StationGodMCP.Pure.Ui.PlayersOnly.Roads.Where(road => !methods.Contains(road)));
-    }
-
     /// <summary>The slot kinds the line of sight goes by (SightRule) and the helmet's are the game's own.</summary>
     [Fact]
     public void EverySlotKindTheSightGoesByIsInTheGame()

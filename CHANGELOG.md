@@ -12,7 +12,7 @@ For game 0.2.6437. That update changed a function 2.22.0 calls, so part of 2.22.
 
 - `move player` can stand you within reach of a thing, clear of other things and on a floor, also below a switch high on a wall.
 - `write interact` presses a thing's switch or button as you would; `inspect device` lists them. It is off until you, the host, set "Agents may press switches" to true in the mod's settings file (`BepInEx\config\net.xceled.stationeers.stationgodmcp.cfg`) and start the game again. The agent presses only what you could reach, within 3 m and with nothing in between; anything else is a cheat (`force`). Pressing as another player is a cheat. To light a grenade, set off a charge, open a gas canister or open a helmet someone wears, the agent must ask for that by name (`allow: ["danger"]`).
-- `server command` refuses an agent every console command it knows to publish to the Workshop, unsubscribe or delete a mod, in every world and with cheats on too (`players_only`): BlueprintMod's `bpworkshop`, LaunchPad's `slp repomods remove`, and any other mod's command whose code does it.
+- `server command` refuses an agent a mod's console command whose words say that it publishes to the Workshop, unsubscribes, or deletes a mod or blueprint, in every world and with cheats on too (`players_only`): BlueprintMod's `bpworkshop`, LaunchPad's `slp repomods remove`, and any named that way. It goes by the words alone; any other command StationGod does not know is a cheat, as before.
 - `write needs` sets a player's food, water and waste (a cheat); `inspect player` shows the waste level.
 
 **Fixed: things that were lost**

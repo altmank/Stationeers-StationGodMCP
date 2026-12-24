@@ -5,7 +5,6 @@ using System.Collections.Generic;
 using System.Globalization;
 using Newtonsoft.Json.Linq;
 using StationGodMCP.Pure.Scheduling;
-using StationGodMCP.Pure.Ui;
 using StationGodMCP.Pure.Verbs;
 
 namespace StationGodMCP.Pure;
@@ -40,19 +39,14 @@ internal sealed class CheatSwitch : ICheatGate
     private readonly IMonotonicClock _clock;
     private readonly Func<DateTime> _utcNow;
     private readonly Func<bool> _creative;
-    private readonly Func<string, bool> _onlyForPlayers;
     private readonly List<CheatRunView> _runs = new List<CheatRunView>();
     private double? _untilMs;
 
-    /// <param name="onlyForPlayers">
-    /// Whether a console line publishes to the Workshop, unsubscribes or deletes a mod; by name alone when not given.
-    /// </param>
-    internal CheatSwitch(IMonotonicClock clock, Func<DateTime> utcNow, Func<bool> creative, Func<string, bool>? onlyForPlayers = null)
+    internal CheatSwitch(IMonotonicClock clock, Func<DateTime> utcNow, Func<bool> creative)
     {
         _clock = clock;
         _utcNow = utcNow;
         _creative = creative;
-        _onlyForPlayers = onlyForPlayers ?? ConsoleCheats.OnlyForPlayers;
     }
 
     internal bool IsOn => _untilMs is { } until && _clock.NowMs < until;
@@ -91,9 +85,9 @@ internal sealed class CheatSwitch : ICheatGate
     {
         // Refused in every world and with cheats on too, so it is asked before them.
         if (what.Write?.Cheat == WriteSpec.ByCommand && parameters?["command"] is { Type: JTokenType.String } command &&
-            _onlyForPlayers((string)command!))
+            ConsoleCheats.OnlyForPlayers((string)command!))
         {
-            return new VerbError(PlayersOnly.Code, PlayersOnly.Refusal($"'{(string)command!}'"));
+            return new VerbError(ConsoleCheats.PlayersOnlyCode, ConsoleCheats.PlayersOnlyRefusal((string)command!));
         }
 
         return what.Write?.IsCheat(parameters) == true

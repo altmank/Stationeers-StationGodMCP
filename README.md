@@ -196,8 +196,8 @@ finished run's writes can be taken back with `undo {id: "script-14"}`.
   | `stationgod cheats` | Prints whether they are on and the minutes left. |
 
   Only someone typing at the console can run it: through StationGod (`server command`, scripts, any MCP call) it is
-  refused (`console_only`), so an agent cannot turn cheats on. Console commands that publish to the Workshop, unsubscribe
-  or delete a mod are refused either way (`players_only`). The switch is never saved: it is off whenever the game
+  refused (`console_only`), so an agent cannot turn cheats on. A mod's console command whose words say
+  that it publishes, unsubscribes or deletes a mod is refused either way (`players_only`). The switch is never saved: it is off whenever the game
   starts and whenever a world is loaded. No player is told anything. While it is on, each cheat's reply carries
   `cheat` (`cheats_on`, `minutes_left`, a note) and `server info` shows `cheats` (on or off, minutes left, and the
   last 20 cheats run under it). Cheats still report first and need `confirm: true`. Creative worlds allow every cheat,
