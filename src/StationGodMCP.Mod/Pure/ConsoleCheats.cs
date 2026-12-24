@@ -23,10 +23,10 @@ internal static class ConsoleCheats
 
     internal const string PlayersOnlyCode = "players_only";
 
-    // bpworkshop (BlueprintMod) publishes; bpworkshoplist and bpworkshopload do not. "mod" is a word of its own or stands
-    // before the deed (moddelete), so that a mode or a module is none.
+    // BlueprintMod: bpworkshop publishes, bpdelete deletes a saved blueprint; bpworkshoplist and bpworkshopload do neither.
+    // "mod" is a word of its own or stands before the deed (moddelete), so that a mode or a module is none.
     private static readonly Regex OnlyPlayers = new Regex(
-        @"\bbpworkshop\b|publish|upload|unsubscribe|" +
+        @"\bbp(workshop|delete)\b|publish|upload|unsubscribe|" +
         @"^(?=.*(uninstall|delete|remove)).*(mods?(?![a-z])|mods?(?=uninstall|delete|remove)|workshop|blueprint)",
         RegexOptions.CultureInvariant | RegexOptions.Singleline);
 

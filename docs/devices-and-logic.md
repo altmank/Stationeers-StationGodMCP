@@ -289,10 +289,10 @@ until `confirm: true`.
 
 A command a mod adds is refused as `players_only`, in every world and with cheats on too, also behind `serverrun`, when
 its words say that it publishes to the Workshop, unsubscribes, or deletes a mod or blueprint: a player does that by hand.
-These are `bpworkshop` (BlueprintMod), `slp repomods remove` (StationeersLaunchPad), and any command whose first three
-words have publish, upload or unsubscribe in them, or uninstall, delete or remove together with mod, repomod, workshop or
-blueprint. Only the words are read: a command that does it under another name (`bpdelete`) counts as an unknown one,
-which is a cheat.
+These are `bpworkshop` and `bpdelete` (BlueprintMod), `slp repomods remove` (StationeersLaunchPad), and any command whose
+first three words have publish, upload or unsubscribe in them, or uninstall, delete or remove together with mod, repomod,
+workshop or blueprint. Only the words are read: a command that does it under another name counts as an unknown one, which
+is a cheat.
 
 Some commands (`save`, `load`, `new`, `difficulty` and others) finish on a background task and print nothing before the
 call returns: the reply then says `completes_asynchronously`. Read the result a moment later with `server console`.

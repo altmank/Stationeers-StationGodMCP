@@ -147,6 +147,7 @@ public sealed class ConsoleCheatsTests
     [Theory]
     [InlineData("bpworkshop")]
     [InlineData("bpworkshop \"My Base\"")]
+    [InlineData("bpdelete Base")]
     [InlineData("slp repomods remove 1")]
     public void ARealCommandThatPublishesOrDeletesAModIsAPlayers(string line) => HeldHoweverItIsWritten(line, true);
 
@@ -158,7 +159,6 @@ public sealed class ConsoleCheatsTests
     [InlineData("bpsave Base")]
     [InlineData("bpload Base")]
     [InlineData("bplist")]
-    [InlineData("bpdelete Base")]
     [InlineData("bpundo")]
     [InlineData("bpguidelines")]
     [InlineData("copyguidelines")]
