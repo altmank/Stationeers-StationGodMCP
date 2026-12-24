@@ -17,7 +17,8 @@ namespace StationGodMCP.Api.Shared.Game;
 internal static class Cheats
 {
     internal static CheatSwitch Main { get; } =
-        new CheatSwitch(StopwatchClock.Instance, static () => DateTime.UtcNow, static () => WorldManager.IsCreative());
+        new CheatSwitch(StopwatchClock.Instance, static () => DateTime.UtcNow, static () => WorldManager.IsCreative(),
+            ConsoleCommands.OnlyForPlayers);
 
     /// <summary>Adds the switch's console command (stationgod) to the game's console; it is listed in help.</summary>
     internal static void Register() => CommandLine.AddCommand(CheatSwitch.CommandKey, new CheatCommand());

@@ -74,6 +74,7 @@ v2.23.0
 - For game 0.2.6437, which broke part of 2.22.0. Working again: rooms, vitals, fire risk, moving gas, removing structures, swapping walls. Unpack the new Sidecar too.
 - The agent can stand you within reach of a thing and set hunger, thirst and waste.
 - The agent can press switches, if you turn that on in the settings file.
+- Console commands that publish to the Workshop, unsubscribe or delete a mod are refused to the agent.
 - No gas is lost when the game saves during pipe work, and a build ends when you leave the world.
 - The rest of a part-used ingot keeps its true amount.
 - Ghosts: Ctrl+H hides Lattice's too; players who join see them.
@@ -92,10 +93,10 @@ v2.19.2
 - Ghost keys no longer fire while you type in a game text field. The agent can see how long each frame takes.
 
 v2.18.0
-- The agent can set up fabricators and look at what a player wears. Optional frame limit for recorded runs. Ghosts placed early are no longer lost.
+- The agent can set up fabricators and look at what a player wears. Ghosts placed early are no longer lost.
 
 v2.17.1
-- Ghost fixes: refused ghosts say why, and Save As keeps your ghosts. Less log noise.
+- Ghost fixes: refused ghosts say why, and Save As keeps your ghosts.
 
 v2.17.0
 - The agent can take a picture of a thing or of you from a camera it places. No console window pops up when the agent's program starts.
@@ -182,7 +183,7 @@ v2.4.3
 - Free run builds (a cheat), exact rotation_deg, undo restores labels and paint.
 
 v2.4.2
-- spread keeps its last step; server info works at the main menu.
+- spread keeps its last step.
 
 v2.4.1
 - build terrain restores ground against and into frames.

@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using Newtonsoft.Json.Linq;
 using StationGodMCP.Api.Views;
 using StationGodMCP.Pure;
+using StationGodMCP.Pure.Ui;
 using StationGodMCP.Pure.Verbs;
 using Util.Commands;
 
@@ -21,6 +22,8 @@ namespace StationGodMCP.Api.Shared.Game;
 /// </summary>
 internal static class ConsoleCommands
 {
+    private static readonly Dictionary<CommandBase, bool> Judged = new Dictionary<CommandBase, bool>();
+
     private const string NoCapture =
         "The console's printed lines cannot be read here (no console buffer yet, or on a dedicated server the " +
         "patch on ConsoleWindow.Print did not apply; the log says which), so nothing could be captured. This is " +
@@ -67,9 +70,40 @@ internal static class ConsoleCommands
             throw ApiErrors.Refused(CheatSwitch.ConsoleOnlyCode, CheatSwitch.ConsoleOnlyRefusal());
         }
 
+        // The cheat gate asks this first (CheatSwitch.Admit); here it holds for any other way in.
+        if (OnlyForPlayers(order.Command))
+        {
+            throw ApiErrors.Refused(PlayersOnly.Code, PlayersOnly.Refusal($"'{order.Command}'"));
+        }
+
         CommandBase definition = Require(key);
         return new ConsolePlan(new ConsoleCommandInfo(order.Command, key, definition.Scope.ToString(),
             definition.HelpText, definition.Arguments), definition, order.Lines);
+    }
+
+    /// <summary>
+    /// Whether a line publishes to the Workshop, unsubscribes or deletes a mod: by its name (ConsoleCheats), or by the code
+    /// a mod registered the command with (PlayersOnly.Command), read once per command. Main thread.
+    /// </summary>
+    internal static bool OnlyForPlayers(string line)
+    {
+        if (ConsoleCheats.OnlyForPlayers(line))
+        {
+            return true;
+        }
+
+        string? key = ConsoleCheats.CarriedKey(line);
+        if (ConsoleBridge.FindCommand(key) is not { } command)
+        {
+            return false;
+        }
+
+        if (!Judged.TryGetValue(command, out bool held))
+        {
+            Judged[command] = held = PlayersOnly.Command(command, key!);
+        }
+
+        return held;
     }
 
     /// <summary>The act: echo the command, run it, and answer what it printed.</summary>

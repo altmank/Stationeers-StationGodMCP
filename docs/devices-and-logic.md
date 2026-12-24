@@ -274,8 +274,8 @@ A cell's charge display and its percentage catch up on the next power tick (abou
 
 ## Console
 
-`server command` runs any console command on the game's main thread and returns what it printed. It is
-unrestricted: the console can spawn and delete things, teleport players, change world settings and quit the game, and
+`server command` runs any console command on the game's main thread and returns what it printed. With
+the exceptions below it is unrestricted: the console can spawn and delete things, teleport players, change world settings and quit the game, and
 none of it can be undone. Refusals such as "requires creative mode" come back as red output lines, not as errors.
 
 Outside a creative world, with cheats off, a command that changes the world outside normal play is refused as
@@ -286,6 +286,11 @@ Terraforming Reloaded's changes (`terraform set <key> <value>`, `size`, `reset`,
 subcommand StationGod does not know counts as one too. Read-only and diagnostic commands (`help`, `organs`, `thing
 info`, `rocket print`, `listnetworkdevices`, `terraform status`) run with cheats off. Every command still reports
 until `confirm: true`.
+
+A command that publishes to the Workshop, unsubscribes or deletes a mod is refused as `players_only`, in every world and
+with cheats on too, also behind `serverrun`: a player does that by hand. `bpworkshop` (BlueprintMod) and `slp repomods
+remove` (StationeersLaunchPad) are known by name; any other command a mod adds is judged by the code it is registered
+with. A command whose code cannot be read counts as an unknown one, which is a cheat.
 
 Some commands (`save`, `load`, `new`, `difficulty` and others) finish on a background task and print nothing before the
 call returns: the reply then says `completes_asynchronously`. Read the result a moment later with `server console`.
