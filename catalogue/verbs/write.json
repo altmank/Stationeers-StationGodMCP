@@ -567,7 +567,7 @@
         "as_player": {"use": "as_player", "description": "The player who presses. Another than your own is a cheat."}
       },
       "text": [
-        "Only with the host's setting \"Agents may press switches and click windows\" on (presses_off).",
+        "Only with the host's setting \"Agents may press switches\" on (presses_off).",
         "The game is asked first whether the press works (not_accepted gives its own text); then it is made. Out of reach (3 m from the eye) is out_of_range, a wall between press_blocked: move player {to, stand} first."
       ],
       "example": {"id": "4860097", "interactable": "OnOff"},

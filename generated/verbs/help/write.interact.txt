@@ -8,7 +8,7 @@ Options:
 - force (boolean, default false): Press from out of reach or through a wall. Cheat.
 - allow (list of danger): danger: a press that lights a grenade, dynamite or flare, arms or sets off a charge, lets a canister's or tank's gas out, or opens a worn helmet.
 - as_player (string): The player who presses. Another than your own is a cheat.
-Only with the host's setting "Agents may press switches and click windows" on (presses_off).
+Only with the host's setting "Agents may press switches" on (presses_off).
 The game is asked first whether the press works (not_accepted gives its own text); then it is made. Out of reach (3 m from the eye) is out_of_range, a wall between press_blocked: move player {to, stand} first.
 Reply: thing {reference_id, prefab_name, display_name}, interactable {name, index}, before, after, player, message
 Example: write {what: "interact", id: "4860097", interactable: "OnOff"}

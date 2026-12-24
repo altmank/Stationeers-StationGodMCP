@@ -1656,7 +1656,7 @@ def write(what: Literal['interact'], *,
     as_player: str = None,  # The player who presses. Another than your own is a cheat.
 ) -> dict:
     """Press a thing's switch or button as the player does.
-    Only with the host's setting "Agents may press switches and click windows" on (presses_off).
+    Only with the host's setting "Agents may press switches" on (presses_off).
     The game is asked first whether the press works (not_accepted gives its own text); then it is made. Out of reach (3 m from the eye) is out_of_range, a wall between press_blocked: move player {to, stand} first.
     Cheat when force: true: ask the user first.
     Reply:

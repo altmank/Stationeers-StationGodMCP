@@ -48,8 +48,9 @@ memory, but for any device in the world at once and without a chip.
 ## Pressing a switch
 
 `write interact` (since 2.23.0) presses a switch or button the way the player's click does, so a thing with no logic
-type for it can be used too. It is off until the host switches on *Agents may press switches and click windows* in the
-mod's settings (section `Agents`); until then every press answers `presses_off`.
+type for it can be used too. It is off until the host sets *Agents may press switches* to `true` in the
+mod's settings file (section `Agents`) and starts the game again; until then every press answers `presses_off`. It does
+not cover clicking windows.
 
 ```json
 { "what": "interact", "id": "4860097", "interactable": "OnOff" }

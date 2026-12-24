@@ -106,7 +106,7 @@ internal static class LayoutSettings
         _doorBand = configuration.Bind("Layout", "DoorKeepOutBand", Pure.DoorBand.DefaultMetres,
             new ConfigDescription(
                 "Metres on each side of a door kept clear when the agent plans cables, pipes and chutes. 0 to 2 in 0.5 " +
-                "steps; 0 keeps only the doorway itself. Applies to the next request.",
+                "steps; 0 keeps only the doorway itself. Restart the game to apply.",
                 new AcceptableValueRange<double>(0.0, Pure.DoorBand.MaximumMetres)));
         if (Pure.DoorBand.FromMetres(_doorBand.Value, out string? error) == null)
         {

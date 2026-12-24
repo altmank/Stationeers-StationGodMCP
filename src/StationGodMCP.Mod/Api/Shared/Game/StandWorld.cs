@@ -2,7 +2,10 @@
 
 using System.Collections.Generic;
 using Assets.Scripts.Objects;
+using Assets.Scripts.Objects.Electrical;
 using Assets.Scripts.Objects.Entities;
+using Assets.Scripts.Objects.Items;
+using Assets.Scripts.Objects.Structures;
 using StationGodMCP.Pure;
 using UnityEngine;
 
@@ -72,7 +75,7 @@ internal static class StandWorld
 
     /// <summary>
     /// The first thing on the line from the eye to a point, by name; null when it is clear. Players, loose items, the
-    /// target and what holds it do not count.
+    /// target and the machine it is a part of (SightRule) do not count.
     /// </summary>
     internal static string? Between(Vec3 eye, Vec3 point, Thing? target)
     {
@@ -87,13 +90,14 @@ internal static class StandWorld
 
         RaycastHit[] hits = Physics.RaycastAll(from, along / length, length - 0.02f, Physics.DefaultRaycastLayers,
             QueryTriggerInteraction.Ignore);
+        List<Thing> machines = MachinesRound(target);
         float nearest = float.MaxValue;
         string? first = null;
         foreach (RaycastHit hit in hits)
         {
             Thing? thing = Thing.Find(hit.collider);
             if (hit.distance >= nearest || thing is Human or Item ||
-                (target != null && thing != null && (thing == target || thing == target.RootParent)))
+                (thing != null && (thing == target || machines.Contains(thing))))
             {
                 continue;
             }
@@ -103,5 +107,26 @@ internal static class StandWorld
         }
 
         return first;
+    }
+
+    // The things the target sits in as a part, from the inside out.
+    private static List<Thing> MachinesRound(Thing? target)
+    {
+        List<Thing> passed = new List<Thing>();
+        List<HoldingSlot> chain = new List<HoldingSlot>();
+        while (target is DynamicThing { ParentSlot: { Parent: { } holder } slot })
+        {
+            chain.Add(new HoldingSlot(slot.Type.ToString(),
+                holder is Locker or Container or ItemContainer or SuitStorage or VendingMachine));
+            if (!SightRule.PassesOver(chain, chain.Count - 1))
+            {
+                break;
+            }
+
+            passed.Add(holder);
+            target = holder;
+        }
+
+        return passed;
     }
 }

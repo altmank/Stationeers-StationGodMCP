@@ -13,8 +13,10 @@ public class PressGateTests
         VerbError refused = Assert.IsType<VerbError>(PressSwitch.Check(false));
 
         Assert.Equal("presses_off", refused.Code);
-        Assert.Contains("\"Agents may press switches and click windows\"", refused.Message);
+        Assert.Contains("\"Agents may press switches\"", refused.Message);
         Assert.Contains(PressSwitch.Section, refused.Message);
+        Assert.Contains("net.xceled.stationeers.stationgodmcp.cfg", refused.Message);
+        Assert.Contains("starts the game again", refused.Message);
         Assert.Null(PressSwitch.Check(true));
     }
 

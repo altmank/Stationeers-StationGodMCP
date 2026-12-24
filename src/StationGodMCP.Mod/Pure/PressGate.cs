@@ -5,18 +5,21 @@ using StationGodMCP.Pure.Verbs;
 
 namespace StationGodMCP.Pure;
 
-/// <summary>The host's setting that lets agents press things as a player does, and the refusal while it is off.</summary>
+/// <summary>The host's setting that lets agents press things in the world as a player does, and the refusal while it is off.</summary>
 internal static class PressSwitch
 {
     internal const string Section = "Agents";
-    internal const string Name = "Agents may press switches and click windows";
+    internal const string Name = "Agents may press switches";
     internal const string Code = "presses_off";
+
+    /// <summary>Where the setting stands: LaunchPad's screen does not show StationGod's settings.</summary>
+    internal const string File = "BepInEx/config/net.xceled.stationeers.stationgodmcp.cfg";
 
     internal static VerbError? Check(bool on) => on
         ? null
         : new VerbError(Code,
-            $"The setting \"{Name}\" is off, so nothing was pressed. The host switches it on in StationGod's settings, " +
-            $"under {Section}; ask the user. Looking (inspect) works without it.");
+            $"The setting \"{Name}\" is off, so nothing was pressed. Ask the user: the host sets it to true in {File}, " +
+            $"section {Section}, and starts the game again. Looking (inspect) works without it.");
 }
 
 /// <summary>What a thing is to a press: the kinds whose switch arms something or lets gas out.</summary>
@@ -61,6 +64,11 @@ internal static class RiskyPress
             : new VerbError(Code, $"This press {does} ({name}). Nothing was pressed; ask the user, then pass " +
                                   $"allow: [\"{Guard}\"].");
     }
+
+    /// <summary>A helmet or mask counts as worn in a player's helmet slot only, not in a hand or a bag.</summary>
+    /// <param name="slot">The kind (Slot.Class) of the slot it sits in, by name; null when it lies free.</param>
+    internal static RiskyThing Helmet(string? slot, bool onPlayer) =>
+        onPlayer && slot == "Helmet" ? RiskyThing.WornHelmet : RiskyThing.None;
 
     private static string? Does(RiskyThing thing, string action) => (thing, action) switch
     {

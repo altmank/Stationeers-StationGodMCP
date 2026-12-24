@@ -44,6 +44,28 @@ public sealed class GameCallsTests
                                         string.Join("\n", missing));
     }
 
+    /// <summary>The slot kinds the line of sight goes by (SightRule) and the helmet's are the game's own.</summary>
+    [Fact]
+    public void EverySlotKindTheSightGoesByIsInTheGame()
+    {
+        string game = GameAssembly();
+        if (string.IsNullOrEmpty(Environment.GetEnvironmentVariable("SG_MOD_DLL")))
+        {
+            return;
+        }
+
+        using PEReader file = new PEReader(File.OpenRead(game));
+        MetadataReader reader = file.GetMetadataReader();
+        TypeNames names = new TypeNames();
+        TypeDefinition slots = reader.TypeDefinitions
+            .Where(handle => names.GetTypeFromDefinition(reader, handle, 0).EndsWith("Objects.Slot+Class", StringComparison.Ordinal))
+            .Select(reader.GetTypeDefinition).Single();
+        HashSet<string> kinds = slots.GetFields()
+            .Select(field => reader.GetString(reader.GetFieldDefinition(field).Name)).ToHashSet(StringComparer.Ordinal);
+
+        Assert.Empty(Pure.SightRule.PartSlots.Append("Helmet").Where(kind => !kinds.Contains(kind)));
+    }
+
     /// <summary>Written out, so a build against a game without the parameter stops instead of giving a dll that fails there.</summary>
     [Fact]
     public void EveryAirReadingSaysWhetherCrewModulesCount()

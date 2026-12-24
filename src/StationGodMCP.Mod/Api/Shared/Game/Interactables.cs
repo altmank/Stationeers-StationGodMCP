@@ -123,7 +123,8 @@ internal static class Interactables
         ItemRemoteDetonator => RiskyThing.Detonator,
         GasCanister => RiskyThing.Canister,
         DynamicGasCanister => RiskyThing.Tank,
-        HelmetBase or GasMask when thing.RootParent is Human => RiskyThing.WornHelmet,
+        HelmetBase or GasMask when thing is DynamicThing { ParentSlot: { } slot } =>
+            RiskyPress.Helmet(slot.Type.ToString(), slot.Parent is Human),
         _ => RiskyThing.None
     };
 

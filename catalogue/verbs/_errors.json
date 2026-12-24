@@ -475,7 +475,7 @@
     "see": {"verb": "write", "what": "interact"}
   },
   "presses_off": {
-    "description": "The host's setting \"Agents may press switches and click windows\" is off, so nothing was pressed. Only the user can switch it on, in StationGod's settings under Agents. Ask the user; there is no other way."
+    "description": "The host's setting \"Agents may press switches\" is off, so nothing was pressed. Only the user can switch it on: in BepInEx/config/net.xceled.stationeers.stationgodmcp.cfg, section Agents, then a restart of the game. Ask the user; there is no other way."
   },
   "protocol_error": {
     "description": "A message the protocol does not allow. The connection is closed after the reply; reconnect and send a valid message.",
